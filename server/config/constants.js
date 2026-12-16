@@ -4,8 +4,8 @@
 export const PLANS = {
   free: {
     maxHabits: 5,
-    aiSummariesAllowed: Infinity, // Temporarily unlimited for testing
-    aiMessagesPreview: Infinity, // Temporarily unlimited for testing
+    aiSummariesAllowed: 2,
+    aiMessagesPreview: 3,
     analyticsHistoryDays: 7,
     contributionGraphDays: 30,
     insightsPreview: 1,
@@ -20,9 +20,4 @@ export const PLANS = {
     insightsPreview: Infinity,
     defaultCategories: 'custom',
   },
-};
-
-export const STRIPE_CONFIG = {
-  monthlyPriceId: process.env.STRIPE_PRICE_ID_MONTHLY,
-  yearlyPriceId: process.env.STRIPE_PRICE_ID_YEARLY,
 };
