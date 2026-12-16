@@ -56,10 +56,17 @@ export const getWeeklySummary = async (req, res) => {
 // 2. Chat with AI Coach
 export const chatWithCoach = async (req, res) => {
   try {
-    const { message } = req.body;
+    const rawMessage = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
 
-    if (!message) {
+    if (!rawMessage) {
       return res.status(400).json({ success: false, message: 'Message is required' });
+    }
+
+    if (rawMessage.length > 500) {
+      return res.status(400).json({
+        success: false,
+        message: 'Message is too long (maximum 500 characters)',
+      });
     }
 
     const user = await User.findById(req.userId);
@@ -82,7 +89,7 @@ export const chatWithCoach = async (req, res) => {
       completedAt: { $gte: sevenDaysAgo },
     });
 
-    const reply = await aiService.generateCoachReply(user, habits, recentLogs, message);
+    const reply = await aiService.generateCoachReply(user, habits, recentLogs, rawMessage);
 
     if (user.plan === 'free') {
       await User.updateOne({ _id: user._id }, { $inc: { aiMessagesUsed: 1 } });
@@ -109,10 +116,17 @@ export const getInsights = async (req, res) => {
     // Generate 3 insights
     const allInsights = await aiService.generateInsights(user, habits, logs);
 
-    // Send the real insights to the frontend (frontend will blur them based on plan)
+    // Enforce freemium gating on the server so locked Pro insights are never leaked in network responses
+    const allowedPreview = PLANS[user.plan || 'free'].insightsPreview;
+    const responseInsights = allInsights.map((insight, index) =>
+      index < allowedPreview
+        ? insight
+        : 'Upgrade to GrowO Pro to unlock this personalized pattern insight.'
+    );
+
     return res.status(200).json({
       success: true,
-      data: allInsights,
+      data: responseInsights,
     });
   } catch (error) {
     console.error('Insights error:', error);

@@ -101,7 +101,7 @@ export function Coach() {
             </div>
             <div>
               <h2 className="text-white font-bold text-lg leading-tight">GrowO Coach</h2>
-              <p className="text-indigo-100 text-xs font-medium">Powered by Gemini 3.5 Lite</p>
+              <p className="text-indigo-100 text-xs font-medium">Powered by Google Gemini</p>
             </div>
           </div>
 
