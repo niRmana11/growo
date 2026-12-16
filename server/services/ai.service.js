@@ -8,14 +8,37 @@ const getClient = () => {
 // Configurable via GEMINI_MODEL in .env so models can be swapped without code changes
 const getModel = () => process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
-// Simple async queue to prevent Gemini Free Tier concurrency limits
+// Simple async queue + exponential backoff retry for transient Gemini 503/429 spikes
 let aiQueue = Promise.resolve();
+
+const RETRYABLE_STATUS_CODES = new Set([429, 500, 503]);
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const withRetry = async (requestFn, maxRetries = 2) => {
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await requestFn();
+    } catch (error) {
+      const status = error?.status || error?.code;
+      const isRetryable = RETRYABLE_STATUS_CODES.has(status);
+
+      if (!isRetryable || attempt === maxRetries) {
+        throw error;
+      }
+
+      const delayMs = 1000 * Math.pow(2, attempt) + Math.floor(Math.random() * 250);
+      console.warn(`Gemini API returned ${status}; retrying in ${delayMs}ms (attempt ${attempt + 1}/${maxRetries})...`);
+      await sleep(delayMs);
+    }
+  }
+};
 
 const queueRequest = (requestFn) => {
   return new Promise((resolve, reject) => {
     aiQueue = aiQueue.then(async () => {
       try {
-        resolve(await requestFn());
+        resolve(await withRetry(requestFn));
       } catch (e) {
         reject(e);
       }

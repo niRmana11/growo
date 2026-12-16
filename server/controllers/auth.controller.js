@@ -1,22 +1,47 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 
+const DEFAULT_JWT_EXPIRES_IN = '7d';
+
+// Convert duration strings like '7d', '24h', '30m', '60s' into milliseconds
+// so HttpOnly cookie maxAge always stays in sync with JWT_EXPIRES_IN
+const parseDurationToMs = (duration) => {
+  const fallbackMs = 7 * 24 * 60 * 60 * 1000; // 7 days
+  if (!duration || typeof duration !== 'string') return fallbackMs;
+
+  const match = duration.trim().match(/^(\d+)([smhd])$/i);
+  if (!match) return fallbackMs;
+
+  const value = Number(match[1]);
+  const unit = match[2].toLowerCase();
+  const multipliers = {
+    s: 1000,
+    m: 60 * 1000,
+    h: 60 * 60 * 1000,
+    d: 24 * 60 * 60 * 1000,
+  };
+
+  return value * multipliers[unit];
+};
+
 // Generate JWT token
 // Keep tokens minimal - only contain userId for authentication
 // Authorization decisions are made by checking the database
 const generateToken = (userId) => {
   return jwt.sign({ userId }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN || '1h', // Short-lived access tokens
+    expiresIn: process.env.JWT_EXPIRES_IN || DEFAULT_JWT_EXPIRES_IN,
   });
 };
 
 // Set secure HttpOnly cookie with JWT
 const setAuthCookie = (res, token) => {
+  const maxAge = parseDurationToMs(process.env.JWT_EXPIRES_IN || DEFAULT_JWT_EXPIRES_IN);
+
   res.cookie('authToken', token, {
     httpOnly: true, // Prevents JavaScript access (XSS protection)
     secure: process.env.NODE_ENV === 'production', // HTTPS only in production
-    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax', // Required for cross-origin!    maxAge: 60 * 60 * 1000, // 1 hour
-    maxAge: 60 * 60 * 1000,
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax', // Required for cross-origin in prod
+    maxAge,
     path: '/',
   });
 };

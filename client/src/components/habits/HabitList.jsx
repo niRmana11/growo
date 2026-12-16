@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { HabitCard } from './HabitCard.jsx';
 
-// after testing completed remove onReset
-export function HabitList({ habits, isLoading, onMarkComplete, onEdit, onDelete, onReset }) {
+export function HabitList({ habits, isLoading, onMarkComplete, onEdit, onDelete }) {
   const [filter, setFilter] = useState('all');
 
   const categories = [
@@ -83,7 +82,6 @@ export function HabitList({ habits, isLoading, onMarkComplete, onEdit, onDelete,
             onMarkComplete={onMarkComplete}
             onEdit={onEdit}
             onDelete={onDelete}
-            onReset={onReset}
             isLoading={isLoading}
           />
         ))}

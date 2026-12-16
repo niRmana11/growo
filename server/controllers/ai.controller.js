@@ -4,6 +4,18 @@ import HabitLog from '../models/HabitLog.js';
 import * as aiService from '../services/ai.service.js';
 import { PLANS } from '../config/constants.js';
 
+// Shared helper: map transient upstream AI outages (503/429) to clean 503 responses
+const handleAIError = (res, error, fallbackMessage) => {
+  const status = error?.status || error?.code;
+  if (status === 503 || status === 429) {
+    return res.status(503).json({
+      success: false,
+      message: 'AI service is temporarily busy due to high demand. Please try again in a few seconds.',
+    });
+  }
+  return res.status(500).json({ success: false, message: fallbackMessage });
+};
+
 // 1. Get Weekly Coaching Summary
 export const getWeeklySummary = async (req, res) => {
   try {
@@ -49,7 +61,7 @@ export const getWeeklySummary = async (req, res) => {
     });
   } catch (error) {
     console.error('Weekly summary error:', error);
-    return res.status(500).json({ success: false, message: 'Failed to generate AI summary' });
+    return handleAIError(res, error, 'Failed to generate AI summary');
   }
 };
 
@@ -102,7 +114,7 @@ export const chatWithCoach = async (req, res) => {
     });
   } catch (error) {
     console.error('Coach chat error:', error);
-    return res.status(500).json({ success: false, message: 'Failed to generate coach reply' });
+    return handleAIError(res, error, 'Failed to generate coach reply');
   }
 };
 
@@ -130,6 +142,6 @@ export const getInsights = async (req, res) => {
     });
   } catch (error) {
     console.error('Insights error:', error);
-    return res.status(500).json({ success: false, message: 'Failed to generate insights' });
+    return handleAIError(res, error, 'Failed to generate insights');
   }
 };

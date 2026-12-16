@@ -2,24 +2,43 @@ import { lemonSqueezySetup, createCheckout } from '@lemonsqueezy/lemonsqueezy.js
 import User from '../models/User.js';
 import crypto from 'crypto';
 
+// Helper: locate the user reliably across all lifecycle webhook events
+// Priority: custom_data.user_id -> saved customer ID -> normalized user email
+const findUserForWebhook = async (event) => {
+  const userId = event.meta?.custom_data?.user_id;
+  if (userId) {
+    const userById = await User.findById(userId);
+    if (userById) return userById;
+  }
+
+  const customerId = event.data?.attributes?.customer_id;
+  if (customerId) {
+    const userByCustomer = await User.findOne({ stripeCustomerId: customerId.toString() });
+    if (userByCustomer) return userByCustomer;
+  }
+
+  const email = event.data?.attributes?.user_email;
+  if (email) {
+    return await User.findOne({ email: email.trim().toLowerCase() });
+  }
+
+  return null;
+};
+
 export const createCheckoutSession = async (req, res) => {
   try {
-    // setup lemonsqueezy at runtime so process.env is loaded
+    // Setup Lemon Squeezy at runtime so process.env is loaded
     lemonSqueezySetup({
       apiKey: process.env.LEMON_SQUEEZY_API_KEY,
       onError: (error) => console.error('Lemon Squeezy Error:', error),
     });
     const userId = req.userId;
 
-    // We need the Store ID and Variant ID to create a checkout
-    // These will come from your Lemon Squeezy dashboard!
     const storeId = process.env.LEMON_SQUEEZY_STORE_ID;
-    const variantId = process.env.LEMON_SQUEEZY_VARIANT_ID; // The ID of your "GrowO Pro" product
+    const variantId = process.env.LEMON_SQUEEZY_VARIANT_ID;
 
     if (!storeId || !variantId || !process.env.LEMON_SQUEEZY_API_KEY) {
-      console.warn(
-        'Lemon Squeezy keys are missing! Simulating a 500 error so the frontend catches it gracefully.'
-      );
+      console.warn('Lemon Squeezy keys are missing.');
       return res
         .status(500)
         .json({ success: false, message: 'Payment gateway not fully configured yet.' });
@@ -28,11 +47,11 @@ export const createCheckoutSession = async (req, res) => {
     const { data, error } = await createCheckout(storeId, variantId, {
       checkoutData: {
         custom: {
-          user_id: userId.toString(), // We pass the MongoDB user ID so the webhook knows who paid
+          user_id: userId.toString(), // Passed through so webhooks know which user paid
         },
       },
       checkoutOptions: {
-        embed: false, // We'll just redirect them to the hosted page for now
+        embed: false,
       },
     });
 
@@ -57,7 +76,7 @@ export const handleWebhook = async (req, res) => {
       return res.status(500).send('Webhook secret missing');
     }
 
-    // Verify the Lemon Squeezy signature using HMAC SHA256
+    // Verify the Lemon Squeezy signature using HMAC SHA256 + constant-time comparison
     const hmac = crypto.createHmac('sha256', secret);
     const digest = Buffer.from(hmac.update(req.body).digest('hex'), 'utf8');
     const signatureBuffer = Buffer.from(signature || '', 'utf8');
@@ -70,27 +89,76 @@ export const handleWebhook = async (req, res) => {
       return res.status(400).send('Webhook signature verification failed');
     }
 
-    // Parse the JSON now that we've verified it
+    // Parse the JSON now that signature verification succeeded
     const event = JSON.parse(req.body.toString());
+    const eventName = event.meta?.event_name;
+    const status = event.data?.attributes?.status;
+    const customerId = event.data?.attributes?.customer_id;
 
-    // Handle the subscription created event
-    if (event.meta.event_name === 'subscription_created') {
-      const customData = event.meta.custom_data;
-      const userId = customData?.user_id;
-      const customerId = event.data.attributes.customer_id; // Lemon Squeezy Customer ID
-
-      if (userId) {
-        // UPGRADE THE USER!
-        await User.findByIdAndUpdate(userId, {
-          plan: 'pro',
-          stripeCustomerId: customerId.toString(), // We can reuse this field for LS Customer ID
-        });
-        console.log(`User ${userId} successfully upgraded to PRO via Lemon Squeezy!`);
-      }
+    const user = await findUserForWebhook(event);
+    if (!user) {
+      console.warn(`Lemon Squeezy webhook (${eventName}): no matching user found.`);
+      return res.json({ received: true });
     }
 
-    // Return a 200 response to acknowledge receipt of the event
-    res.json({ received: true });
+    // Map Lemon Squeezy subscription lifecycle events to plan state
+    switch (eventName) {
+      case 'subscription_created':
+      case 'subscription_resumed': {
+        user.plan = 'pro';
+        if (customerId) user.stripeCustomerId = customerId.toString();
+        await user.save();
+        console.log(`User ${user._id} upgraded to PRO via ${eventName}`);
+        break;
+      }
+
+      case 'subscription_updated': {
+        // Active / on_trial keeps Pro; expired / unpaid downgrades to Free.
+        // Note: 'cancelled' keeps Pro until billing period ends (when subscription_expired fires).
+        if (customerId) user.stripeCustomerId = customerId.toString();
+        if (status === 'active' || status === 'on_trial') {
+          user.plan = 'pro';
+        } else if (status === 'expired' || status === 'unpaid') {
+          user.plan = 'free';
+        }
+        await user.save();
+        console.log(`User ${user._id} updated via subscription_updated (status=${status}, plan=${user.plan})`);
+        break;
+      }
+
+      case 'subscription_expired': {
+        user.plan = 'free';
+        await user.save();
+        console.log(`User ${user._id} downgraded to FREE via subscription_expired`);
+        break;
+      }
+
+      case 'subscription_cancelled': {
+        // Users retain Pro access until the end of their paid billing cycle;
+        // Lemon Squeezy will fire subscription_expired when access actually ends.
+        if (status === 'expired') {
+          user.plan = 'free';
+          await user.save();
+        }
+        console.log(`User ${user._id} cancelled subscription (status=${status}, plan=${user.plan})`);
+        break;
+      }
+
+      case 'subscription_payment_failed': {
+        if (status === 'unpaid' || status === 'expired') {
+          user.plan = 'free';
+          await user.save();
+        }
+        console.warn(`Payment failed for user ${user._id} (status=${status}, plan=${user.plan})`);
+        break;
+      }
+
+      default:
+        console.log(`Unhandled Lemon Squeezy event: ${eventName}`);
+    }
+
+    // Always return 200 to acknowledge receipt of verified events
+    return res.json({ received: true });
   } catch (err) {
     console.error(`Webhook Error: ${err.message}`);
     return res.status(400).send(`Webhook Error: ${err.message}`);

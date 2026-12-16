@@ -124,20 +124,6 @@ export function Dashboard() {
     }
   };
 
-  // TESTING
-  // Handle reset for testing
-  const handleReset = async (habitId) => {
-    try {
-      const response = await habitService.resetHabitCompletion(habitId);
-      if (response.success) {
-        // Just update the habit. The useEffect above will automatically catch this and refresh the heatmap!
-        update(habitId, response.data);
-      }
-    } catch (err) {
-      console.error('Reset error:', err);
-    }
-  };
-
   // Handle mark complete
   const handleMarkComplete = async (habitId) => {
     await logCompletion(habitId);
@@ -220,7 +206,6 @@ export function Dashboard() {
                 onMarkComplete={handleMarkComplete}
                 onEdit={openEditModal}
                 onDelete={handleDeleteClick}
-                onReset={handleReset}
               />
             ) : null}
           </div>
