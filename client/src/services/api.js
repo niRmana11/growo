@@ -1,9 +1,10 @@
 import axios from 'axios';
 
 // Create axios instance with base URL
+// 30s timeout accommodates Render free-tier cold starts gracefully
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
-  timeout: 10000,
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5001/api',
+  timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
   },
