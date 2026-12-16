@@ -178,7 +178,11 @@ export const deleteHabit = async (req, res) => {
       });
     }
 
-    await Habit.findByIdAndDelete(id);
+    // Delete habit and cascade-delete its HabitLog history so heatmaps & streaks stay accurate
+    await Promise.all([
+      Habit.findByIdAndDelete(id),
+      HabitLog.deleteMany({ habitId: habit._id, userId: req.userId }),
+    ]);
 
     return res.status(200).json({
       success: true,
@@ -254,50 +258,6 @@ export const logHabitCompletion = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: error.message || 'Error logging completion',
-    });
-  }
-};
-
-// only for testing purposes
-// Simulates next day by clearing lastCompletedAt
-// This lets you mark the habit multiple times same day for testing
-// Importantly: completedDates stays intact so total never decreases!
-
-// Fully reset habit for testing
-export const resetHabitCompletion = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const habit = await Habit.findById(id);
-
-    if (!habit) {
-      return res.status(404).json({ success: false, message: 'Habit not found' });
-    }
-
-    // Verify ownership
-    if (habit.userId.toString() !== req.userId.toString()) {
-      return res.status(403).json({ success: false, message: 'Not authorized' });
-    }
-
-    // 1. Wipe all habit stats clean
-    habit.lastCompletedAt = null;
-    habit.completedDates = [];
-    habit.currentStreak = 0;
-    habit.bestStreak = 0;
-    await habit.save();
-
-    // 2. Delete all logs so the Contribution Heatmap updates
-    await HabitLog.deleteMany({ habitId: habit._id });
-
-    return res.status(200).json({
-      success: true,
-      message: 'Habit fully wiped clean (streaks, logs, and heatmap cleared)',
-      data: habit,
-    });
-  } catch (error) {
-    console.error('Reset error:', error);
-    return res.status(500).json({
-      success: false,
-      message: error.message || 'Error resetting completion',
     });
   }
 };

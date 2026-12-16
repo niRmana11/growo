@@ -3,8 +3,7 @@ import { BsFillTrash3Fill } from 'react-icons/bs';
 
 import { getHabitIcon } from '../../utils/habitIcons.js';
 
-// after the testing completed remove onReset
-export function HabitCard({ habit, onMarkComplete, onEdit, onDelete, onReset, isLoading }) {
+export function HabitCard({ habit, onMarkComplete, onEdit, onDelete, isLoading }) {
   const today = new Date().toDateString();
   const lastCompleted = habit.lastCompletedAt
     ? new Date(habit.lastCompletedAt).toDateString()
