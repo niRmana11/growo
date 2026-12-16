@@ -5,7 +5,7 @@ import { Navbar } from '../components/layout/Navbar.jsx';
 import { chatWithCoach } from '../services/aiService.js';
 import { IoLogoOctocat } from 'react-icons/io5';
 import { Send, Sparkles, User, Lock, Bot, ArrowLeft } from 'lucide-react';
-import { UpgradeModal } from '../components/common/UpgradeModel.jsx';
+import { UpgradeModal } from '../components/common/UpgradeModal.jsx';
 
 export function Coach() {
   const { user, logout } = useAuth();

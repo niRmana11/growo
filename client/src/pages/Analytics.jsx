@@ -20,7 +20,7 @@ import {
   Legend,
 } from 'recharts';
 import { Loader2, Lock } from 'lucide-react';
-import { UpgradeModal } from '../components/common/UpgradeModel.jsx';
+import { UpgradeModal } from '../components/common/UpgradeModal.jsx';
 import { ContributionGraph } from '../components/dashboard/ContributionGraph.jsx';
 
 export function Analytics() {

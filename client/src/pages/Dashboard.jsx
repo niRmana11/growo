@@ -20,7 +20,7 @@ import { TodayProgress } from '../components/dashboard/TodayProgress.jsx';
 import { ContributionGraph } from '../components/dashboard/ContributionGraph.jsx';
 import { AIDrawer } from '../components/ai/AIDrawer.jsx';
 import { ConfirmDeleteModal } from '../components/habits/ConfirmDeleteModal.jsx';
-import { UpgradeModal } from '../components/common/UpgradeModel.jsx';
+import { UpgradeModal } from '../components/common/UpgradeModal.jsx';
 
 export function Dashboard() {
   const navigate = useNavigate();

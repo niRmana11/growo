@@ -3,7 +3,7 @@ import { getInsights } from '../../services/aiService.js';
 import { Lightbulb, Lock } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth.js';
 import { PLANS } from '../../constants/plans.js';
-import { UpgradeModal } from '../common/UpgradeModel.jsx';
+import { UpgradeModal } from '../common/UpgradeModal.jsx';
 
 export function PatternInsights() {
   const { user } = useAuth();
