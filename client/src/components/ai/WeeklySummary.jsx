@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { getWeeklySummary } from '../../services/aiService.js';
 import { Sparkles, Lock } from 'lucide-react';
 import { BiCircle } from 'react-icons/bi';
-import { UpgradeModal } from '../common/UpgradeModel.jsx';
+import { UpgradeModal } from '../common/UpgradeModal.jsx';
 
 export function WeeklySummary() {
   const [summary, setSummary] = useState('');
