@@ -26,6 +26,12 @@ export function Landing() {
           </Link>
         </div>
         <div className="flex items-center gap-4">
+          <Link
+            to="/pricing"
+            className="text-gray-600 hover:text-green-600 font-medium transition-colors"
+          >
+            Pricing
+          </Link>
           {isAuthenticated ? (
             <Link
               to="/dashboard"

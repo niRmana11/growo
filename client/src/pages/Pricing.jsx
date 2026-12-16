@@ -2,18 +2,24 @@ import { useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import api from '../services/api';
 import { Check, Sparkles, Loader2, ArrowLeft } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 export function Pricing() {
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
 
   const handleUpgrade = async () => {
+    if (!isAuthenticated) {
+      navigate('/register');
+      return;
+    }
+
     try {
       setIsLoading(true);
       const res = await api.post('/lemonsqueezy/create-checkout');
       if (res.data.url) {
-        window.location.href = res.data.url; // Redirect immediately to Stripe Checkout!
+        window.location.href = res.data.url; // Redirect to Lemon Squeezy hosted checkout
       }
     } catch (error) {
       console.error('Failed to start checkout:', error);
@@ -27,11 +33,11 @@ export function Pricing() {
     <div className="min-h-screen bg-gradient-to-b from-green-50 to-white py-12 px-4 sm:px-6 lg:px-8 font-sans selection:bg-green-200">
       <div className="max-w-7xl mx-auto">
         <Link
-          to="/dashboard"
+          to={isAuthenticated ? '/dashboard' : '/'}
           className="inline-flex items-center text-gray-500 hover:text-green-600 mb-8 transition-colors"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Dashboard
+          {isAuthenticated ? 'Back to Dashboard' : 'Back to Home'}
         </Link>
 
         <div className="text-center max-w-3xl mx-auto mb-16">
@@ -49,14 +55,16 @@ export function Pricing() {
               <span className="text-4xl font-extrabold text-gray-900">$0</span>
               <span className="text-gray-500 font-medium">/ forever</span>
             </div>
-            <p className="text-gray-600 mb-8">Everything you need to track your daily habits.</p>
+            <p className="text-gray-600 mb-8">Everything you need to start building daily momentum.</p>
 
             <ul className="space-y-4 mb-8 flex-1">
               {[
-                'Unlimited habit tracking',
-                'Basic contribution graph',
-                '2 AI pattern insights',
-                '3 AI Coach messages',
+                'Up to 5 active habits',
+                'Daily check-ins & streak tracking',
+                '30-day activity heatmap',
+                '2 free AI weekly summaries',
+                '3 AI Coach preview messages',
+                '1 AI pattern insight preview',
               ].map((feature, i) => (
                 <li key={i} className="flex items-start gap-3">
                   <Check className="w-5 h-5 text-green-500 shrink-0" />
@@ -65,17 +73,25 @@ export function Pricing() {
               ))}
             </ul>
 
-            {/* Replace the disabled Basic button with this: */}
-            <button
-              disabled
-              className={`w-full py-4 rounded-xl font-bold cursor-not-allowed transition-colors ${
-                user?.plan !== 'pro'
-                  ? 'bg-gray-100 text-gray-500'
-                  : 'bg-transparent text-gray-400 border border-gray-200'
-              }`}
-            >
-              {user?.plan !== 'pro' ? 'Current Plan' : 'Basic Tier'}
-            </button>
+            {isAuthenticated ? (
+              <button
+                disabled
+                className={`w-full py-4 rounded-xl font-bold cursor-not-allowed transition-colors ${
+                  user?.plan !== 'pro'
+                    ? 'bg-gray-100 text-gray-500'
+                    : 'bg-transparent text-gray-400 border border-gray-200'
+                }`}
+              >
+                {user?.plan !== 'pro' ? 'Current Plan' : 'Basic Tier'}
+              </button>
+            ) : (
+              <Link
+                to="/register"
+                className="w-full py-4 rounded-xl font-bold text-center bg-gray-900 hover:bg-gray-800 text-white transition-colors"
+              >
+                Start for Free
+              </Link>
+            )}
           </div>
 
           {/* Pro Tier */}
@@ -92,16 +108,17 @@ export function Pricing() {
               <span className="text-green-100 font-medium">/ month</span>
             </div>
             <p className="text-green-100 mb-8">
-              Supercharge your growth with personalized AI coaching.
+              Supercharge your growth with unlimited tracking and personalized AI coaching.
             </p>
 
             <ul className="space-y-4 mb-8 flex-1">
               {[
-                'Everything in Basic',
+                'Unlimited habits & daily tracking',
+                'Advanced analytics & category breakdown charts',
+                'Unlimited AI Weekly Summaries',
                 'Unlimited AI Pattern Insights',
                 'Unlimited 24/7 AI Growth Coach',
-                'Priority support',
-                'Early access to new features',
+                'Priority support & early access to new features',
               ].map((feature, i) => (
                 <li key={i} className="flex items-start gap-3">
                   <Check className="w-5 h-5 text-green-200 shrink-0" />
@@ -115,7 +132,7 @@ export function Pricing() {
               disabled={isLoading || user?.plan === 'pro'}
               className={`w-full py-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-all ${
                 user?.plan === 'pro'
-                  ? 'bg-green-800 text-green-100 cursor-default shadow-inner' // Darker green for active state
+                  ? 'bg-green-800 text-green-100 cursor-default shadow-inner'
                   : 'bg-white text-green-700 hover:bg-green-50 shadow-md hover:shadow-lg hover:-translate-y-0.5'
               }`}
             >
@@ -127,8 +144,10 @@ export function Pricing() {
                 <>
                   <Check className="w-5 h-5" /> Active Plan
                 </>
-              ) : (
+              ) : isAuthenticated ? (
                 'Upgrade to Pro'
+              ) : (
+                'Get Started with Pro'
               )}
             </button>
           </div>
