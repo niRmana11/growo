@@ -1,0 +1,69 @@
+name: CI - Code Quality & Build
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Principle of least privilege: CI only needs read access to repo code
+permissions:
+  contents: read
+
+# Cancel older runs automatically when you push a new commit to the same PR
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend-check:
+    name: Frontend (Lint & Build)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install workspace dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Lint frontend (.js and .jsx)
+        run: npm run lint --workspace=client
+
+      - name: Verify production Vite build
+        env:
+          VITE_API_URL: https://api.example.com/api
+        run: npm run build --workspace=client
+
+  backend-check:
+    name: Backend (Lint, Syntax & Tests)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install workspace dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Lint backend
+        run: npm run lint --workspace=server
+
+      - name: Check JS syntax across server
+        run: find server -name "*.js" -not -path "*/node_modules/*" -exec node --check {} +
+
+      - name: Run API smoke & security tests
+        env:
+          NODE_ENV: test
+          JWT_SECRET: ci-test-secret-not-for-production
+        run: npm test --workspace=server
