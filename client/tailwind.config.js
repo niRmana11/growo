@@ -4,25 +4,33 @@ export default {
   theme: {
     extend: {
       colors: {
-        growo: {
-          50: '#F9FDF4',
-          100: '#F2FAE8',
-          200: '#E2F4CC',
-          300: '#C9E99A',
-          400: '#A8DC6C',
-          500: '#7ED957',
-          600: '#65C437',
-          700: '#4A9D2C',
-          800: '#3A7A24',
-          900: '#2D601F',
-          950: '#15330C',
+        // Official GrowO brand kit palette (sampled from approved vector artwork)
+        brand: {
+          lime: '#98CE3F',
+          green: '#34AE52',
+          forest: '#10783A',
+          ink: '#02101D',
+          gray: '#707782',
+          paper: '#FAFAFA',
         },
-        // Brand colors from design system
-        primary: '#7ED957',
-        success: '#22C55E',
-        darkGreen: '#15803D',
-        darkNav: '#0D1117',
-        gray: '#6B7280',
+        growo: {
+          50: '#F4FBF1',
+          100: '#E5F6DF',
+          200: '#CBECC1',
+          300: '#AAD23C',
+          400: '#98CE3F',
+          500: '#34AE52',
+          600: '#249A58',
+          700: '#1C9757',
+          800: '#10783A',
+          900: '#0B5A2B',
+          950: '#02101D',
+        },
+        // Semantic aliases matching the brand kit
+        primary: '#34AE52',
+        success: '#34AE52',
+        darkGreen: '#10783A',
+        darkNav: '#02101D',
       },
       fontFamily: {
         sans: ['Poppins', 'sans-serif'],

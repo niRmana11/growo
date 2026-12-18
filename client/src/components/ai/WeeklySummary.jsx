@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { getWeeklySummary } from '../../services/aiService.js';
-import { Sparkles, Lock } from 'lucide-react';
-import { BiCircle } from 'react-icons/bi';
+import { Lock } from 'lucide-react';
+import growoMark from '../../assets/brand/mark-gradient.svg';
 import { UpgradeModal } from '../common/UpgradeModal.jsx';
 
 export function WeeklySummary() {
@@ -39,8 +39,8 @@ export function WeeklySummary() {
     <>
       <div className="bg-gradient-to-br from-emerald-50 to-green-50 border border-emerald-100 rounded-lg p-6 shadow-sm relative overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
         <div className="flex items-center gap-2 mb-4">
-          <div className="bg-emerald-100 p-1.5 rounded-lg">
-            <BiCircle size={20} color="green" />
+          <div className="bg-growo-100 p-1.5 rounded-lg">
+            <img src={growoMark} alt="GrowO" className="w-5 h-5" />
           </div>
           <h3 className="text-lg font-bold text-emerald-900">GrowO Weekly Insights</h3>
         </div>

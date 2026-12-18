@@ -4,13 +4,16 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Brand Colors */
+/* Official GrowO Brand Kit Colors */
 :root {
-  --color-primary: #7ed957;
-  --color-success: #22c55e;
-  --color-dark-green: #15803d;
-  --color-dark-nav: #0d1117;
-  --color-gray: #6b7280;
+  --color-lime: #98ce3f;
+  --color-primary: #34ae52;
+  --color-forest: #10783a;
+  --color-ink: #02101d;
+  --color-gray: #707782;
+  --color-paper: #fafafa;
+  --gradient-brand: linear-gradient(135deg, #aad23c 0%, #249a58 100%);
+  --gradient-icon: linear-gradient(180deg, #9fcc3f 0%, #1c9757 100%);
 }
 
 * {
@@ -25,8 +28,8 @@ html {
 }
 
 body {
-  background-color: #f9fdf4;
-  color: #0d1117;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
   line-height: 1.6;
 }
 
@@ -36,11 +39,11 @@ body {
 }
 
 .btn-primary {
-  @apply px-4 py-2 bg-[#7ED957] text-white rounded-lg hover:bg-[#65C437] transition-colors font-medium;
+  @apply px-4 py-2 bg-[#34AE52] text-white rounded-lg hover:bg-[#10783A] transition-colors font-medium;
 }
 
 .btn-secondary {
-  @apply px-4 py-2 bg-slate-200 text-slate-800 rounded-lg hover:bg-slate-300 transition-colors font-medium;
+  @apply px-4 py-2 bg-slate-200 text-[#02101D] rounded-lg hover:bg-slate-300 transition-colors font-medium;
 }
 
 .card {
@@ -48,7 +51,7 @@ body {
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, #7ed957 0%, #22c55e 100%);
+  background: var(--gradient-brand);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

@@ -1,17 +1,21 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
+import growoMark from '../../assets/brand/mark-gradient.svg';
 
 // Protected route - redirects to login if not authenticated
 export const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, isLoading } = useAuth();
 
-  // Show loading while checking auth state
+  // Show branded loading state while checking auth session
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F9FDF4] to-[#E2F4CC]">
-        <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-[#7ED957]"></div>
-          <p className="text-gray-600 mt-4">Loading...</p>
+      <div className="min-h-screen flex items-center justify-center bg-brand-paper">
+        <div className="text-center flex flex-col items-center">
+          <div className="relative flex items-center justify-center w-16 h-16">
+            <div className="absolute inset-0 rounded-full border-2 border-growo-200 border-t-brand-green animate-spin"></div>
+            <img src={growoMark} alt="GrowO" className="w-8 h-8" />
+          </div>
+          <p className="text-brand-gray text-sm font-medium mt-4">Loading GrowO...</p>
         </div>
       </div>
     );
