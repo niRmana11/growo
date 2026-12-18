@@ -3,9 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.js';
 import { Navbar } from '../components/layout/Navbar.jsx';
 import { chatWithCoach } from '../services/aiService.js';
-import { IoLogoOctocat } from 'react-icons/io5';
-import { Send, Sparkles, User, Lock, Bot, ArrowLeft } from 'lucide-react';
+import { Send, User, ArrowLeft } from 'lucide-react';
 import { UpgradeModal } from '../components/common/UpgradeModal.jsx';
+import agentWhite from '../assets/brand/agent/agent-white.svg';
+import agentThinking from '../assets/brand/agent/agent-thinking.svg';
+import agentTalking from '../assets/brand/agent/agent-talking.svg';
+import agentHappy from '../assets/brand/agent/agent-happy.svg';
+import agentSleeping from '../assets/brand/agent/agent-sleeping.svg';
 
 export function Coach() {
   const { user, logout } = useAuth();
@@ -88,7 +92,7 @@ export function Coach() {
       <main className="flex-1 max-w-4xl w-full mx-auto p-4 sm:p-6 lg:p-8 flex flex-col h-[calc(100vh-80px)]">
         <div className="bg-white border border-gray-200 rounded-2xl shadow-sm flex flex-col flex-1 overflow-hidden relative">
           {/* Chat Header */}
-          <div className="bg-gradient-to-r from-emerald-600 to-green-500 p-4 flex items-center gap-3">
+          <div className="bg-gradient-to-r from-brand-forest to-brand-green p-4 flex items-center gap-3">
             <button
               onClick={() => navigate('/dashboard')}
               className="bg-white/10 hover:bg-white/20 p-2 rounded-full backdrop-blur-sm transition-colors text-white flex-shrink-0 mr-1"
@@ -96,12 +100,20 @@ export function Coach() {
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
-            <div className="bg-white/10 p-2 rounded-lg backdrop-blur-sm flex-shrink-0">
-              <IoLogoOctocat color="white" />
-            </div>
+            <img
+              src={agentWhite}
+              alt="GrowO Coach"
+              className="w-11 h-11 object-contain flex-shrink-0"
+            />
             <div>
               <h2 className="text-white font-bold text-lg leading-tight">GrowO Coach</h2>
-              <p className="text-indigo-100 text-xs font-medium">Powered by Google Gemini</p>
+              <p className="text-growo-100 text-xs font-medium">
+                {isGated
+                  ? 'Resting until you upgrade to Pro'
+                  : isLoading
+                    ? 'Thinking about your habits...'
+                    : 'Powered by Google Gemini'}
+              </p>
             </div>
           </div>
 
@@ -115,15 +127,17 @@ export function Coach() {
                 <div
                   className={`flex gap-3 max-w-[80%] ${msg.sender === 'user' ? 'flex-row-reverse' : 'flex-row'}`}
                 >
-                  <div
-                    className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${msg.sender === 'user' ? 'bg-emerald-700' : 'bg-green-500'}`}
-                  >
-                    {msg.sender === 'user' ? (
-                      <User size={16} className="text-white" />
-                    ) : (
-                      <IoLogoOctocat color="white" />
-                    )}
-                  </div>
+                  {msg.sender === 'user' ? (
+                    <div className="flex-shrink-0 w-10 h-10 rounded-full bg-brand-forest flex items-center justify-center">
+                      <User size={18} className="text-white" />
+                    </div>
+                  ) : (
+                    <img
+                      src={msg.id === 1 ? agentHappy : agentTalking}
+                      alt="GrowO Coach"
+                      className="flex-shrink-0 w-11 h-11 object-contain"
+                    />
+                  )}
                   <div
                     className={`p-4 rounded-2xl ${msg.sender === 'user' ? 'bg-green-600 text-white rounded-tr-sm' : 'bg-white border border-gray-100 shadow-sm text-gray-800 rounded-tl-sm'}`}
                   >
@@ -137,20 +151,22 @@ export function Coach() {
             {isLoading && (
               <div className="flex justify-start">
                 <div className="flex gap-3 max-w-[80%]">
-                  <div className="flex-shrink-0 w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center">
-                    <Bot size={16} className="text-white" />
-                  </div>
-                  <div className="p-4 rounded-2xl bg-white border border-gray-100 shadow-sm rounded-tl-sm flex gap-1 items-center h-12">
+                  <img
+                    src={agentThinking}
+                    alt="GrowO Coach thinking"
+                    className="flex-shrink-0 w-11 h-11 object-contain"
+                  />
+                  <div className="p-4 rounded-2xl bg-white border border-gray-100 shadow-sm rounded-tl-sm flex gap-1.5 items-center h-12">
                     <div
-                      className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce"
+                      className="w-2 h-2 bg-brand-green rounded-full animate-bounce"
                       style={{ animationDelay: '0ms' }}
                     ></div>
                     <div
-                      className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce"
+                      className="w-2 h-2 bg-brand-green rounded-full animate-bounce"
                       style={{ animationDelay: '150ms' }}
                     ></div>
                     <div
-                      className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce"
+                      className="w-2 h-2 bg-brand-green rounded-full animate-bounce"
                       style={{ animationDelay: '300ms' }}
                     ></div>
                   </div>
@@ -164,9 +180,11 @@ export function Coach() {
           {isGated && (
             <div className="absolute inset-0 bg-white/60 backdrop-blur-md flex flex-col items-center justify-center z-20">
               <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md border border-emerald-100 mx-4">
-                <div className="bg-emerald-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Lock className="w-8 h-8 text-emerald-600" />
-                </div>
+                <img
+                  src={agentSleeping}
+                  alt="GrowO Coach resting"
+                  className="w-20 h-20 object-contain mx-auto mb-4"
+                />
                 <h3 className="text-xl font-bold text-gray-900 mb-2">Conversation Limit Reached</h3>
                 <p className="text-gray-600 mb-6">{gatedMessage}</p>
                 <button

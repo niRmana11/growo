@@ -1,4 +1,5 @@
 import React from 'react';
+import agentHappy from '../../assets/brand/agent/agent-happy.svg';
 
 export function TodayProgress({ habits }) {
   const today = new Date().toDateString();
@@ -36,9 +37,10 @@ export function TodayProgress({ habits }) {
       </div>
 
       {progressPercentage === 100 && total > 0 && (
-        <p className="text-sm text-green-600 font-medium mt-4 text-center bg-green-50 py-2 rounded-md">
-          🎉 Incredible work! You crushed all your habits today!
-        </p>
+        <div className="text-sm text-brand-forest font-medium mt-4 flex items-center justify-center gap-2 bg-growo-50 border border-growo-200 py-2.5 px-4 rounded-lg">
+          <img src={agentHappy} alt="GrowO celebrating" className="w-9 h-9 object-contain" />
+          <span>Incredible work! You crushed all your habits today!</span>
+        </div>
       )}
     </div>
   );

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { LogOut, Sparkles, Menu, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
-import growoLogo from '../../assets/growo-logo.png';
+import growoWordmark from '../../assets/brand/wordmark-light.svg';
 
 const NAV_LINKS = [
   { to: '/dashboard', label: 'Dashboard' },
@@ -22,14 +22,12 @@ export function Navbar({ user, onLogout }) {
           {/* Left side */}
           <div className="flex items-center gap-8">
             {/* Logo */}
-            <Link to="/dashboard" className="block" onClick={() => setMobileMenuOpen(false)}>
-              <img src={growoLogo} alt="GrowO Logo" className="h-12 w-auto" />
-              <p className="text-xs mt-1 font-medium">
-                <span className="text-green-600">Grow</span>
-                <span className="text-gray-900"> every day. </span>
-                <span className="text-green-600">Go</span>
-                <span className="text-gray-900"> every day.</span>
-              </p>
+            <Link
+              to="/dashboard"
+              className="flex items-center py-1"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              <img src={growoWordmark} alt="GrowO" className="h-9 sm:h-10 w-auto" />
             </Link>
 
             {/* Desktop Navigation Links */}

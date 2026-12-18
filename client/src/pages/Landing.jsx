@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { Target, Sparkles, Bot, ArrowRight } from 'lucide-react';
-import { BiCircle } from 'react-icons/bi';
-import { IoLogoOctocat } from 'react-icons/io5';
-import growoLogo from '../assets/growo-logo.png';
+import { Target, ArrowRight } from 'lucide-react';
+import growoLogo from '../assets/brand/logo-light.svg';
+import growoMark from '../assets/brand/mark-gradient.svg';
+import growoAgent from '../assets/brand/agent/agent-color.svg';
 
 export function Landing() {
   const { isAuthenticated } = useAuth();
@@ -14,15 +14,9 @@ export function Landing() {
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex justify-between items-center relative z-10">
         {/* Left side */}
         <div className="flex items-center gap-8">
-          {/* Logo */}
-          <Link to="/dashboard" className="block">
-            <img src={growoLogo} alt="GrowO Logo" className="h-12 w-auto" />
-            <p className="text-xs mt-1 font-medium">
-              <span className="text-green-600">Grow</span>
-              <span className="text-gray-900"> every day. </span>
-              <span className="text-green-600">Go</span>
-              <span className="text-gray-900"> every day.</span>
-            </p>
+          {/* Logo (full lockup with tagline, >= 160px wide per brand guidelines) */}
+          <Link to={isAuthenticated ? '/dashboard' : '/'} className="block">
+            <img src={growoLogo} alt="GrowO - Grow every day. Go every day." className="w-44 h-auto" />
           </Link>
         </div>
         <div className="flex items-center gap-4">
@@ -61,16 +55,14 @@ export function Landing() {
       {/* Hero Section */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-24 text-center relative z-10">
         {/* AI Badge */}
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-100 text-green-700 font-medium text-sm mb-8 animate-fade-in-up">
-          <BiCircle />
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-growo-100 text-brand-forest font-medium text-sm mb-8 animate-fade-in-up">
+          <img src={growoMark} alt="" className="w-4 h-4" />
           <span>Now with AI Growth Coaching</span>
         </div>
 
-        <h1 className="text-5xl md:text-7xl font-extrabold text-gray-900 tracking-tight mb-8 leading-tight">
+        <h1 className="text-5xl md:text-7xl font-extrabold text-brand-ink tracking-tight mb-8 leading-tight">
           Build habits that <br />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-green-600">
-            actually stick.
-          </span>
+          <span className="text-gradient">actually stick.</span>
         </h1>
 
         <p className="max-w-2xl mx-auto text-xl text-gray-600 mb-10 leading-relaxed">
@@ -134,7 +126,7 @@ export function Landing() {
             {/* Feature 2 */}
             <div className="bg-emerald-50/50 p-8 rounded-3xl border border-emerald-100 hover:shadow-lg transition-shadow">
               <div className="bg-white w-14 h-14 rounded-2xl flex items-center justify-center shadow-sm mb-6 border border-emerald-100">
-                <BiCircle size={30} color="green" />
+                <img src={growoMark} alt="AI Pattern Insights" className="w-7 h-7" />
               </div>
               <h3 className="text-xl font-bold text-gray-900 mb-3">AI Pattern Insights</h3>
               <p className="text-gray-600 leading-relaxed">
@@ -145,8 +137,8 @@ export function Landing() {
 
             {/* Feature 3 */}
             <div className="bg-green-50/50 p-8 rounded-3xl border border-green-100 hover:shadow-lg transition-shadow">
-              <div className="bg-white w-14 h-14 rounded-2xl flex items-center justify-center shadow-sm mb-6 border border-green-100">
-                <IoLogoOctocat size={30} color="green" />
+              <div className="bg-white w-16 h-16 rounded-2xl flex items-center justify-center shadow-sm mb-6 border border-green-100">
+                <img src={growoAgent} alt="GrowO AI Coach" className="w-12 h-12 object-contain" />
               </div>
               <h3 className="text-xl font-bold text-gray-900 mb-3">Personal Growth Coach</h3>
               <p className="text-gray-600 leading-relaxed">

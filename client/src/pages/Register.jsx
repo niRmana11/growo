@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { RegisterForm } from '../components/auth/RegisterForm';
 import { useAuth } from '../hooks/useAuth';
-import growoLogoFull from '../assets/growo-logo-full.png';
+import growoLogoFull from '../assets/brand/logo-light.svg';
 import { ArrowLeft } from 'lucide-react';
 import { FloatingBackground } from '../components/common/FloatingBackground';
 
@@ -45,8 +45,8 @@ export const Register = () => {
           <Link to="/" className="inline-block transition-transform hover:scale-105">
             <img
               src={growoLogoFull}
-              alt="GrowO Logo"
-              className="h-20 w-auto mx-auto drop-shadow-sm"
+              alt="GrowO - Grow every day. Go every day."
+              className="w-56 h-auto mx-auto mb-3 drop-shadow-sm"
             />
           </Link>
           <h1 className="text-3xl font-bold text-gray-900 mb-2 tracking-tight">Create Account</h1>

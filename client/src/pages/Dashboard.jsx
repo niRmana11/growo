@@ -5,13 +5,12 @@ import { useHabits } from '../hooks/useHabits.js';
 import * as habitService from '../services/habitService.js';
 import { HabitList } from '../components/habits/HabitList.jsx';
 import { HabitModal } from '../components/habits/HabitModal.jsx';
-import { IoLogoOctocat } from 'react-icons/io5';
-import { BiCircle } from 'react-icons/bi';
-import { LogOut, Plus, TrendingUp, Flame, Sparkles, Bot } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Navbar } from '../components/layout/Navbar.jsx';
 import { Footer } from '../components/layout/Footer.jsx';
-import growoLogo from '../assets/growo-logo.png';
+import growoMarkWhite from '../assets/brand/mark-white.svg';
+import growoAgent from '../assets/brand/agent/agent-color.svg';
 import flameIcon from '../assets/icons/fire.png';
 import listIcon from '../assets/icons/list.png';
 import checkIcon from '../assets/icons/check.png';
@@ -147,17 +146,17 @@ export function Dashboard() {
             {/* GrowO Coach Button */}
             <Link
               to="/coach"
-              className="flex items-center gap-2 px-4 py-2 text-green-700 bg-green-100 font-medium hover:bg-green-200 rounded-lg transition-colors border border-green-200 shadow-sm"
+              className="flex items-center gap-2 px-4 py-2 text-brand-forest bg-growo-100 font-medium hover:bg-growo-200 rounded-lg transition-colors border border-growo-200 shadow-sm"
             >
-              <IoLogoOctocat />
+              <img src={growoAgent} alt="" className="w-7 h-7 object-contain" />
               GrowO Coach
             </Link>
             {/* AI Insights Button */}
             <button
               onClick={() => setIsDrawerOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-emerald-600 to-green-600 text-white font-medium rounded-lg shadow hover:shadow-lg hover:-translate-y-0.5 transition-all"
+              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-brand-forest to-brand-green text-white font-medium rounded-lg shadow hover:shadow-lg hover:-translate-y-0.5 transition-all"
             >
-              <BiCircle />
+              <img src={growoMarkWhite} alt="" className="w-4 h-4" />
               AI Insights
             </button>
           </div>

@@ -46,7 +46,7 @@ export function HabitCard({ habit, onMarkComplete, onEdit, onDelete, isLoading }
         <div className="flex gap-2">
           <button
             onClick={() => onEdit(habit)}
-            className="p-1.5 text-gray hover:bg-yellow-50 hover:text-yellow-800 rounded transition-colors"
+            className="p-1.5 text-brand-gray hover:bg-yellow-50 hover:text-yellow-800 rounded transition-colors"
             title="Edit habit"
             disabled={isLoading}
           >
@@ -55,7 +55,7 @@ export function HabitCard({ habit, onMarkComplete, onEdit, onDelete, isLoading }
 
           <button
             onClick={() => onDelete(habit._id)}
-            className="p-1.5 text-gray hover:bg-red-50 hover:text-red-600 rounded transition-colors"
+            className="p-1.5 text-brand-gray hover:bg-red-50 hover:text-red-600 rounded transition-colors"
             title="Delete habit"
             disabled={isLoading}
           >
