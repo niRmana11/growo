@@ -33,6 +33,24 @@
   <meta name="twitter:description"
     content="Build habits with an AI tracker and an AI agent. Grow every day. Go every day." />
   <meta name="twitter:image" content="/twitter-card-1200x600.png" />
+
+  <!-- Pre-paint theme script: prevents white flash when Dark Mode is active -->
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('growo-theme');
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var isDark = stored === 'dark' || ((!stored || stored === 'system') && prefersDark);
+        if (isDark) {
+          document.documentElement.classList.add('dark');
+          document.documentElement.style.colorScheme = 'dark';
+        } else {
+          document.documentElement.classList.remove('dark');
+          document.documentElement.style.colorScheme = 'light';
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 
 <body>

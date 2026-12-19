@@ -18,19 +18,19 @@ export function AIDrawer({ isOpen, onClose }) {
 
       {/* Slide-Out Drawer */}
       <div
-        className={`fixed inset-y-0 right-0 w-full md:w-[450px] bg-gray-50 shadow-2xl z-50 transform transition-transform duration-300 ease-in-out flex flex-col ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}
+        className={`fixed inset-y-0 right-0 w-full md:w-[450px] bg-brand-paper dark:bg-ink-950 border-l border-gray-200 dark:border-ink-700 shadow-2xl z-50 transform transition-transform duration-300 ease-in-out flex flex-col ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}
       >
         {/* Header */}
-        <div className="bg-white  p-4 flex items-center justify-between sticky top-0 z-10">
+        <div className="bg-white dark:bg-ink-900 border-b border-gray-100 dark:border-ink-700 p-4 flex items-center justify-between sticky top-0 z-10">
           <div className="flex items-center gap-2">
-            <div className="bg-growo-100 p-1.5 rounded-lg">
+            <div className="bg-growo-100 dark:bg-ink-800 p-1.5 rounded-lg">
               <img src={growoMark} alt="GrowO" className="w-5 h-5" />
             </div>
-            <h2 className="text-lg font-bold text-gray-900">GrowO Assistant</h2>
+            <h2 className="text-lg font-bold text-brand-ink dark:text-slate-50">GrowO Assistant</h2>
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-gray-500 hover:bg-gray-100 rounded-full transition-colors"
+            className="p-2 text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-ink-800 rounded-full transition-colors"
           >
             <X className="w-5 h-5" />
           </button>

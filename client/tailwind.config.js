@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
@@ -12,6 +13,14 @@ export default {
           ink: '#02101D',
           gray: '#707782',
           paper: '#FAFAFA',
+        },
+        // Layered dark surfaces derived from GrowO Ink (#02101D)
+        ink: {
+          950: '#02101D', // Canvas background
+          900: '#091928', // Cards, navbar, panels
+          800: '#0F2438', // Elevated inputs, secondary surfaces
+          700: '#1A3248', // 1px crisp borders & dividers
+          600: '#26435E', // Active/hover borders
         },
         growo: {
           50: '#F4FBF1',

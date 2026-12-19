@@ -9,13 +9,15 @@ export const ProtectedRoute = ({ children }) => {
   // Show branded loading state while checking auth session
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-brand-paper">
+      <div className="min-h-screen flex items-center justify-center bg-brand-paper dark:bg-ink-950 transition-colors">
         <div className="text-center flex flex-col items-center">
           <div className="relative flex items-center justify-center w-16 h-16">
-            <div className="absolute inset-0 rounded-full border-2 border-growo-200 border-t-brand-green animate-spin"></div>
+            <div className="absolute inset-0 rounded-full border-2 border-growo-200 dark:border-ink-700 border-t-brand-green dark:border-t-brand-lime animate-spin"></div>
             <img src={growoMark} alt="GrowO" className="w-8 h-8" />
           </div>
-          <p className="text-brand-gray text-sm font-medium mt-4">Loading GrowO...</p>
+          <p className="text-brand-gray dark:text-slate-400 text-sm font-medium mt-4">
+            Loading GrowO...
+          </p>
         </div>
       </div>
     );

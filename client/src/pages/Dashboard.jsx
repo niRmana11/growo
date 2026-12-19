@@ -129,24 +129,27 @@ export function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-white">
+    <div className="min-h-screen bg-brand-paper dark:bg-ink-950 transition-colors">
       {/* Header */}
       <Navbar user={user} onLogout={handleLogout} />
-      {/* Main content */}
       {/* Main content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Welcome section with AI Actions */}
         <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h2 className="text-3xl font-bold text-gray-900">Welcome back, {user?.name}!</h2>
-            <p className="text-gray-600 mt-2">Track your daily habits and build consistency</p>
+            <h2 className="text-3xl font-bold text-brand-ink dark:text-slate-50">
+              Welcome back, {user?.name}!
+            </h2>
+            <p className="text-brand-gray dark:text-slate-400 mt-2">
+              Track your daily habits and build consistency
+            </p>
           </div>
 
           <div className="flex items-center gap-3">
             {/* GrowO Coach Button */}
             <Link
               to="/coach"
-              className="flex items-center gap-2 px-4 py-2 text-brand-forest bg-growo-100 font-medium hover:bg-growo-200 rounded-lg transition-colors border border-growo-200 shadow-sm"
+              className="flex items-center gap-2 px-4 py-2 text-brand-forest dark:text-brand-lime bg-growo-100 dark:bg-ink-900 font-medium hover:bg-growo-200 dark:hover:bg-ink-800 rounded-lg transition-colors border border-growo-200 dark:border-ink-700 shadow-sm"
             >
               <img src={growoAgent} alt="" className="w-7 h-7 object-contain" />
               GrowO Coach
@@ -164,9 +167,12 @@ export function Dashboard() {
 
         {/* Error message */}
         {error && (
-          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center justify-between">
-            <p className="text-red-700">{error}</p>
-            <button onClick={clearError} className="text-red-600 hover:text-red-700 font-medium">
+          <div className="mb-6 p-4 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 rounded-lg flex items-center justify-between">
+            <p className="text-red-700 dark:text-red-300">{error}</p>
+            <button
+              onClick={clearError}
+              className="text-red-600 dark:text-red-400 hover:text-red-700 font-medium"
+            >
               Dismiss
             </button>
           </div>
@@ -182,7 +188,7 @@ export function Dashboard() {
             <div className="mb-6 flex gap-3 mt-2">
               <button
                 onClick={openCreateModal}
-                className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-green hover:bg-brand-forest text-white font-medium rounded-lg transition-colors shadow-sm"
               >
                 <Plus size={20} />
                 New Habit
@@ -192,8 +198,8 @@ export function Dashboard() {
             {/* Loading state */}
             {isLoading && habits.length === 0 && (
               <div className="text-center py-12">
-                <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-green-600"></div>
-                <p className="text-gray-600 mt-4">Loading your habits...</p>
+                <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-brand-green"></div>
+                <p className="text-brand-gray dark:text-slate-400 mt-4">Loading your habits...</p>
               </div>
             )}
 
@@ -220,11 +226,13 @@ export function Dashboard() {
 
             {/* Stats cards (Stacked vertically) */}
             <div className="flex flex-col gap-4">
-              <div className="bg-white hover:bg-emerald-50 border border-gray-200 rounded-lg p-6 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+              <div className="bg-white dark:bg-ink-900 border border-gray-200 dark:border-ink-700 rounded-xl p-6 shadow-sm transition-colors">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-gray-600 text-sm">Total Habits</p>
-                    <p className="text-3xl font-bold text-gray-900 mt-2">{stats.totalHabits}</p>
+                    <p className="text-brand-gray dark:text-slate-400 text-sm">Total Habits</p>
+                    <p className="text-3xl font-bold text-brand-ink dark:text-slate-50 mt-2">
+                      {stats.totalHabits}
+                    </p>
                   </div>
                   <div>
                     <img src={listIcon} alt="Total Habits" className="w-12 h-12" />
@@ -232,13 +240,15 @@ export function Dashboard() {
                 </div>
               </div>
 
-              <div className="bg-white hover:bg-emerald-50 border border-gray-200 rounded-lg p-6 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+              <div className="bg-white dark:bg-ink-900 border border-gray-200 dark:border-ink-700 rounded-xl p-6 shadow-sm transition-colors">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-gray-600 text-sm">Best Streak</p>
+                    <p className="text-brand-gray dark:text-slate-400 text-sm">Best Streak</p>
                     <div className="flex items-center gap-2 mt-2">
-                      <p className="text-3xl font-bold text-gray-900">{globalStats.maxStreak}</p>
-                      <img src={flameIcon} className="w-6 h-6" />
+                      <p className="text-3xl font-bold text-brand-ink dark:text-slate-50">
+                        {globalStats.maxStreak}
+                      </p>
+                      <img src={flameIcon} alt="" className="w-6 h-6" />
                     </div>
                   </div>
                   <div>
@@ -247,11 +257,11 @@ export function Dashboard() {
                 </div>
               </div>
 
-              <div className="bg-white hover:bg-emerald-50 border border-gray-200 rounded-lg p-6 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+              <div className="bg-white dark:bg-ink-900 border border-gray-200 dark:border-ink-700 rounded-xl p-6 shadow-sm transition-colors">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-gray-600 text-sm">Completions</p>
-                    <p className="text-3xl font-bold text-gray-900 mt-2">
+                    <p className="text-brand-gray dark:text-slate-400 text-sm">Completions</p>
+                    <p className="text-3xl font-bold text-brand-ink dark:text-slate-50 mt-2">
                       {stats.totalCompletions}
                     </p>
                   </div>

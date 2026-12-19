@@ -94,7 +94,9 @@ export function HabitForm({ initialData, onSubmit, onCancel, isLoading }) {
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Icon selector - 6 columns with larger buttons */}
       <div>
-        <label className="block text-sm font-semibold text-gray-900 mb-3">Choose Icon</label>
+        <label className="block text-sm font-semibold text-brand-ink dark:text-slate-100 mb-3">
+          Choose Icon
+        </label>
         <div className="grid grid-cols-6 gap-2">
           {HABIT_ICONS.map((iconObj) => {
             const isSelected = formData.icon === iconObj.name;
@@ -106,8 +108,8 @@ export function HabitForm({ initialData, onSubmit, onCancel, isLoading }) {
                 onClick={() => setFormData((prev) => ({ ...prev, icon: iconObj.name }))}
                 className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 group ${
                   isSelected
-                    ? 'bg-green-500 scale-110 shadow-lg'
-                    : 'bg-gray-100 hover:bg-green-100 hover:scale-110'
+                    ? 'bg-brand-green scale-110 shadow-lg'
+                    : 'bg-gray-100 dark:bg-ink-800 hover:bg-growo-100 dark:hover:bg-ink-700 hover:scale-110'
                 } active:scale-90`}
                 title={iconObj.label}
               >
@@ -139,7 +141,7 @@ export function HabitForm({ initialData, onSubmit, onCancel, isLoading }) {
       <div className="grid grid-cols-3 gap-4">
         {/* Habit Name - Left */}
         <div className="col-span-2">
-          <label htmlFor="name" className="block text-sm font-semibold text-gray-900 mb-2">
+          <label htmlFor="name" className="block text-sm font-semibold text-brand-ink dark:text-slate-100 mb-2">
             Habit Name <span className="text-red-500">*</span>
           </label>
           <input
@@ -150,18 +152,20 @@ export function HabitForm({ initialData, onSubmit, onCancel, isLoading }) {
             onChange={handleChange}
             placeholder="e.g., Code 1 hour"
             maxLength={100}
-            className={`w-full px-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all ${
-              errors.name ? 'border-red-500 bg-red-50' : 'border-gray-300 bg-white'
-            } disabled:bg-gray-100`}
+            className={`w-full px-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green focus:border-transparent transition-all text-brand-ink dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 ${
+              errors.name
+                ? 'border-red-500 bg-red-50 dark:bg-red-950/30'
+                : 'border-gray-300 dark:border-ink-700 bg-white dark:bg-ink-800'
+            } disabled:opacity-50`}
             disabled={isLoading}
           />
           {errors.name && <p className="text-red-500 text-xs mt-1.5 font-medium">{errors.name}</p>}
-          <p className="text-xs text-gray-500 mt-1">{formData.name.length}/100</p>
+          <p className="text-xs text-brand-gray dark:text-slate-400 mt-1">{formData.name.length}/100</p>
         </div>
 
         {/* Category - Right */}
         <div ref={categoryRef} className="relative">
-          <label className="block text-sm font-semibold text-gray-900 mb-2">
+          <label className="block text-sm font-semibold text-brand-ink dark:text-slate-100 mb-2">
             Category <span className="text-red-500">*</span>
           </label>
 
@@ -170,14 +174,14 @@ export function HabitForm({ initialData, onSubmit, onCancel, isLoading }) {
             type="button"
             onClick={() => setCategoryOpen((prev) => !prev)}
             disabled={isLoading}
-            className={`w-full px-3 py-3 border rounded-lg flex items-center justify-between transition-all bg-white disabled:bg-gray-100 ${
+            className={`w-full px-3 py-3 border rounded-lg flex items-center justify-between transition-all bg-white dark:bg-ink-800 disabled:opacity-50 ${
               errors.category
-                ? 'border-red-500 bg-red-50'
-                : 'border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent'
+                ? 'border-red-500 bg-red-50 dark:bg-red-950/30'
+                : 'border-gray-300 dark:border-ink-700 focus:outline-none focus:ring-2 focus:ring-brand-green focus:border-transparent'
             }`}
           >
             <span
-              className={`text-sm truncate ${formData.category ? 'text-gray-800' : 'text-gray-400'}`}
+              className={`text-sm truncate ${formData.category ? 'text-brand-ink dark:text-slate-100' : 'text-gray-400 dark:text-slate-500'}`}
             >
               {formData.category
                 ? CATEGORIES.find((c) => c.value === formData.category)?.label
@@ -185,13 +189,13 @@ export function HabitForm({ initialData, onSubmit, onCancel, isLoading }) {
             </span>
             <ChevronDown
               size={16}
-              className={`ml-1 shrink-0 text-gray-500 transition-transform duration-200 ${categoryOpen ? 'rotate-180' : ''}`}
+              className={`ml-1 shrink-0 text-gray-500 dark:text-slate-400 transition-transform duration-200 ${categoryOpen ? 'rotate-180' : ''}`}
             />
           </button>
 
           {/* Dropdown */}
           {categoryOpen && (
-            <ul className="absolute z-50 mt-1 w-full bg-white border border-green-200 rounded-lg shadow-lg overflow-hidden">
+            <ul className="absolute z-50 mt-1 w-full bg-white dark:bg-ink-800 border border-growo-200 dark:border-ink-700 rounded-lg shadow-lg overflow-hidden">
               {CATEGORIES.map((cat) => (
                 <li
                   key={cat.value}
@@ -202,8 +206,8 @@ export function HabitForm({ initialData, onSubmit, onCancel, isLoading }) {
                   }}
                   className={`px-3 py-2 text-sm cursor-pointer transition-colors ${
                     formData.category === cat.value
-                      ? 'bg-green-500 text-white font-medium'
-                      : 'text-gray-700 hover:bg-green-50'
+                      ? 'bg-brand-green text-white font-medium'
+                      : 'text-gray-700 dark:text-slate-200 hover:bg-growo-50 dark:hover:bg-ink-700'
                   }`}
                 >
                   {cat.label}
@@ -220,8 +224,8 @@ export function HabitForm({ initialData, onSubmit, onCancel, isLoading }) {
 
       {/* Description - Full width */}
       <div>
-        <label htmlFor="description" className="block text-sm font-semibold text-gray-900 mb-2">
-          Description <span className="text-gray-500 font-normal">(optional)</span>
+        <label htmlFor="description" className="block text-sm font-semibold text-brand-ink dark:text-slate-100 mb-2">
+          Description <span className="text-brand-gray dark:text-slate-400 font-normal">(optional)</span>
         </label>
         <textarea
           id="description"
@@ -231,15 +235,19 @@ export function HabitForm({ initialData, onSubmit, onCancel, isLoading }) {
           placeholder="Add details about this habit..."
           maxLength={500}
           rows={3}
-          className={`w-full px-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all resize-none ${
-            errors.description ? 'border-red-500 bg-red-50' : 'border-gray-300 bg-white'
-          } disabled:bg-gray-100`}
+          className={`w-full px-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green focus:border-transparent transition-all resize-none text-brand-ink dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 ${
+            errors.description
+              ? 'border-red-500 bg-red-50 dark:bg-red-950/30'
+              : 'border-gray-300 dark:border-ink-700 bg-white dark:bg-ink-800'
+          } disabled:opacity-50`}
           disabled={isLoading}
         />
         {errors.description && (
           <p className="text-red-500 text-xs mt-1.5 font-medium">{errors.description}</p>
         )}
-        <p className="text-xs text-gray-500 mt-1">{formData.description.length}/500</p>
+        <p className="text-xs text-brand-gray dark:text-slate-400 mt-1">
+          {formData.description.length}/500
+        </p>
       </div>
 
       {/* Action buttons */}
@@ -247,7 +255,7 @@ export function HabitForm({ initialData, onSubmit, onCancel, isLoading }) {
         <button
           type="submit"
           disabled={isLoading}
-          className="flex-1 bg-green-500 hover:bg-green-600 disabled:bg-gray-400 text-white font-semibold py-2.5 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg disabled:shadow-none"
+          className="flex-1 bg-brand-green hover:bg-brand-forest disabled:bg-gray-400 text-white font-semibold py-2.5 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg disabled:shadow-none"
         >
           {isLoading ? (
             <span className="flex items-center justify-center gap-2">
@@ -263,7 +271,7 @@ export function HabitForm({ initialData, onSubmit, onCancel, isLoading }) {
           type="button"
           onClick={onCancel}
           disabled={isLoading}
-          className="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-900 font-semibold py-2.5 rounded-lg transition-all duration-200"
+          className="flex-1 bg-slate-200 dark:bg-ink-800 hover:bg-slate-300 dark:hover:bg-ink-700 text-brand-ink dark:text-slate-200 font-semibold py-2.5 rounded-lg transition-all duration-200"
         >
           Cancel
         </button>

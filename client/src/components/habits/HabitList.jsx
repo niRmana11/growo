@@ -41,8 +41,10 @@ export function HabitList({ habits, isLoading, onMarkComplete, onEdit, onDelete 
   if (habits.length === 0) {
     return (
       <div className="text-center py-12">
-        <p className="text-gray-500 text-lg">No habits yet</p>
-        <p className="text-gray-400 text-sm mt-1">Create your first habit to get started</p>
+        <p className="text-brand-gray dark:text-slate-300 text-lg">No habits yet</p>
+        <p className="text-gray-400 dark:text-slate-500 text-sm mt-1">
+          Create your first habit to get started
+        </p>
       </div>
     );
   }
@@ -57,8 +59,8 @@ export function HabitList({ habits, isLoading, onMarkComplete, onEdit, onDelete 
             onClick={() => setFilter(cat.value)}
             className={`px-4 py-2 rounded-full whitespace-nowrap transition-colors text-sm font-medium ${
               filter === cat.value
-                ? 'bg-green-600 text-white'
-                : 'bg-gray-100 text-gray-700 hover:bg-green-100'
+                ? 'bg-brand-green text-white'
+                : 'bg-gray-100 dark:bg-ink-900 border border-transparent dark:border-ink-700 text-gray-700 dark:text-slate-300 hover:bg-growo-100 dark:hover:bg-ink-800'
             }`}
           >
             {cat.label}
@@ -68,7 +70,7 @@ export function HabitList({ habits, isLoading, onMarkComplete, onEdit, onDelete 
 
       {/* Habits count */}
       <div className="mb-4">
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-brand-gray dark:text-slate-400">
           {filteredHabits.length} habit{filteredHabits.length !== 1 ? 's' : ''}
         </p>
       </div>
@@ -89,7 +91,7 @@ export function HabitList({ habits, isLoading, onMarkComplete, onEdit, onDelete 
 
       {filteredHabits.length === 0 && (
         <div className="text-center py-8">
-          <p className="text-gray-500">No habits in {filter} category</p>
+          <p className="text-brand-gray dark:text-slate-400">No habits in {filter} category</p>
         </div>
       )}
     </div>
