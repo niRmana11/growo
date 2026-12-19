@@ -5,19 +5,19 @@ export function HabitModal({ isOpen, mode = 'create', habitData, onClose, onSubm
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-3xl shadow-xl max-w-lg w-full px-5 py-3">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-white dark:bg-ink-900 border border-gray-200 dark:border-ink-700 rounded-3xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto px-5 py-3">
         {/* Modal header */}
-        <div className="sticky top-0 bg-white p-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-900">
+        <div className="sticky top-0 bg-white dark:bg-ink-900 p-4 flex items-center justify-between border-b border-gray-100 dark:border-ink-700">
+          <h2 className="text-lg font-semibold text-brand-ink dark:text-slate-50">
             {mode === 'create' ? 'Create New Habit' : 'Edit Habit'}
           </h2>
           <button
             onClick={onClose}
-            className="p-1 hover:bg-gray-100 rounded transition-colors"
+            className="p-1.5 hover:bg-gray-100 dark:hover:bg-ink-800 rounded-lg transition-colors"
             disabled={isLoading}
           >
-            <X size={20} className="text-gray-500" />
+            <X size={20} className="text-gray-500 dark:text-slate-400" />
           </button>
         </div>
 
