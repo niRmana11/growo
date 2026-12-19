@@ -86,13 +86,13 @@ export const FloatingBackground = () => {
 
   return (
     // Your exact gradient! It looks fantastic.
-    <div className="fixed inset-0 overflow-hidden pointer-events-none z-0 bg-gradient-to-br from-green-100 via-emerald-50/80 to-green-200">
+    <div className="fixed inset-0 overflow-hidden pointer-events-none z-0 bg-gradient-to-br from-growo-50 via-white to-growo-100 dark:from-ink-950 dark:via-ink-900 dark:to-ink-950 transition-colors">
       <div className="absolute inset-0">
         {icons.map((item, index) => (
           <div
             key={index}
             // Your exact opacity!
-            className="absolute -bottom-16 text-emerald-600/25 floating-icon"
+            className="absolute -bottom-16 text-brand-green/20 dark:text-brand-lime/15 floating-icon"
             style={{
               left: item.left,
               animationDuration: item.duration,
