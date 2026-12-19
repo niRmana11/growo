@@ -22,9 +22,11 @@ import {
 import { Loader2, Lock } from 'lucide-react';
 import { UpgradeModal } from '../components/common/UpgradeModal.jsx';
 import { ContributionGraph } from '../components/dashboard/ContributionGraph.jsx';
+import { useThemeStore } from '../store/themeStore.js';
 
 export function Analytics() {
   const { user, logout } = useAuth();
+  const isDark = useThemeStore((state) => state.resolvedTheme === 'dark');
   const navigate = useNavigate();
 
   const [isLoading, setIsLoading] = useState(true);
@@ -37,7 +39,17 @@ export function Analytics() {
   const isPro = user?.plan === 'pro';
 
   // Custom colors for our Pie Chart to match the GrowO theme
-  const COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#6b7280'];
+  const COLORS = ['#34AE52', '#98CE3F', '#3b82f6', '#f59e0b', '#8b5cf6', '#06b6d4', '#707782'];
+
+  const gridColor = isDark ? '#1A3248' : '#f3f4f6';
+  const tickColor = isDark ? '#94a3b8' : '#707782';
+  const tooltipStyle = {
+    borderRadius: '12px',
+    border: isDark ? '1px solid #1A3248' : '1px solid #e5e7eb',
+    backgroundColor: isDark ? '#091928' : '#ffffff',
+    color: isDark ? '#f3f6f9' : '#02101D',
+    boxShadow: '0 4px 12px rgb(0 0 0 / 0.15)',
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -112,26 +124,30 @@ export function Analytics() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-white flex flex-col">
+    <div className="min-h-screen bg-brand-paper dark:bg-ink-950 flex flex-col transition-colors">
       <Navbar user={user} onLogout={handleLogout} />
 
       <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Analytics</h1>
-          <p className="text-gray-600">Deep dive into your habit trends and consistency.</p>
+          <h1 className="text-3xl font-bold text-brand-ink dark:text-slate-50 mb-2">Analytics</h1>
+          <p className="text-brand-gray dark:text-slate-400">
+            Deep dive into your habit trends and consistency.
+          </p>
         </div>
 
         {isLoading ? (
           <div className="flex justify-center items-center h-64">
-            <Loader2 className="w-8 h-8 text-green-600 animate-spin" />
+            <Loader2 className="w-8 h-8 text-brand-green animate-spin" />
           </div>
         ) : (
           <div className="space-y-6 animate-in fade-in duration-500">
             {/* TOP ROW GRID (Free Tier) */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Left Side: 30-Day Trend (Takes up 2/3 width) */}
-              <div className="lg:col-span-2 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
-                <h2 className="text-xl font-bold text-gray-800 mb-6">30-Day Completion Trend</h2>
+              <div className="lg:col-span-2 bg-white dark:bg-ink-900 rounded-2xl p-6 border border-gray-200 dark:border-ink-700 shadow-sm transition-colors">
+                <h2 className="text-xl font-bold text-brand-ink dark:text-slate-100 mb-6">
+                  30-Day Completion Trend
+                </h2>
                 <div className="h-72 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart
@@ -140,39 +156,35 @@ export function Analytics() {
                     >
                       <defs>
                         <linearGradient id="colorCompletions" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
-                          <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                          <stop offset="5%" stopColor="#34AE52" stopOpacity={0.35} />
+                          <stop offset="95%" stopColor="#34AE52" stopOpacity={0} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
                       <XAxis
                         dataKey="date"
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: '#9ca3af', fontSize: 12 }}
+                        tick={{ fill: tickColor, fontSize: 12 }}
                         dy={10}
                         minTickGap={20}
                       />
                       <YAxis
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: '#9ca3af', fontSize: 12 }}
+                        tick={{ fill: tickColor, fontSize: 12 }}
                         dx={-10}
                         allowDecimals={false}
                       />
                       <Tooltip
-                        contentStyle={{
-                          borderRadius: '12px',
-                          border: 'none',
-                          boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
-                        }}
-                        cursor={{ stroke: '#10b981', strokeWidth: 1, strokeDasharray: '4 4' }}
+                        contentStyle={tooltipStyle}
+                        cursor={{ stroke: '#34AE52', strokeWidth: 1, strokeDasharray: '4 4' }}
                       />
                       <Area
                         type="monotone"
                         dataKey="completions"
                         name="Habits Completed"
-                        stroke="#10b981"
+                        stroke={isDark ? '#98CE3F' : '#34AE52'}
                         strokeWidth={3}
                         fillOpacity={1}
                         fill="url(#colorCompletions)"
@@ -198,19 +210,21 @@ export function Analytics() {
               {/* THE FREEMIUM BLUR OVERLAY */}
               {!isPro && (
                 <div
-                  className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[6px] rounded-2xl border border-gray-100 shadow-sm cursor-pointer hover:bg-white/30 transition-colors"
+                  className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/50 dark:bg-ink-950/60 backdrop-blur-[6px] rounded-2xl border border-gray-200 dark:border-ink-700 shadow-sm cursor-pointer hover:bg-white/40 dark:hover:bg-ink-950/50 transition-colors"
                   onClick={() => setIsUpgradeOpen(true)}
                 >
-                  <div className="bg-white p-8 rounded-2xl shadow-2xl flex flex-col items-center max-w-sm text-center border border-emerald-100 transform transition-transform hover:scale-105">
-                    <div className="bg-emerald-50 w-16 h-16 rounded-full flex items-center justify-center mb-4 shadow-inner">
-                      <Lock className="w-8 h-8 text-emerald-600" />
+                  <div className="bg-white dark:bg-ink-900 p-8 rounded-2xl shadow-2xl flex flex-col items-center max-w-sm text-center border border-growo-200 dark:border-ink-700 transform transition-transform hover:scale-105">
+                    <div className="bg-growo-50 dark:bg-ink-800 w-16 h-16 rounded-full flex items-center justify-center mb-4 shadow-inner">
+                      <Lock className="w-8 h-8 text-brand-forest dark:text-brand-lime" />
                     </div>
-                    <h3 className="text-2xl font-bold text-gray-900 mb-2">Advanced Analytics</h3>
-                    <p className="text-gray-600 mb-6 leading-relaxed text-sm">
+                    <h3 className="text-2xl font-bold text-brand-ink dark:text-slate-50 mb-2">
+                      Advanced Analytics
+                    </h3>
+                    <p className="text-brand-gray dark:text-slate-400 mb-6 leading-relaxed text-sm">
                       Unlock deep insights into your habit categories and streak comparisons to
                       optimize your growth.
                     </p>
-                    <button className="w-full bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-bold py-3.5 rounded-xl shadow-md transition-all">
+                    <button className="w-full bg-gradient-to-r from-brand-forest to-brand-green hover:opacity-95 text-white font-bold py-3.5 rounded-xl shadow-md transition-all">
                       Upgrade to Pro
                     </button>
                   </div>
@@ -218,8 +232,10 @@ export function Analytics() {
               )}
 
               {/* Pie Chart: Categories */}
-              <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
-                <h2 className="text-xl font-bold text-gray-800 mb-6">Completions by Category</h2>
+              <div className="bg-white dark:bg-ink-900 rounded-2xl p-6 border border-gray-200 dark:border-ink-700 shadow-sm transition-colors">
+                <h2 className="text-xl font-bold text-brand-ink dark:text-slate-100 mb-6">
+                  Completions by Category
+                </h2>
                 <div className="h-72 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
@@ -236,13 +252,7 @@ export function Analytics() {
                           <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                         ))}
                       </Pie>
-                      <Tooltip
-                        contentStyle={{
-                          borderRadius: '12px',
-                          border: 'none',
-                          boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
-                        }}
-                      />
+                      <Tooltip contentStyle={tooltipStyle} />
                       <Legend verticalAlign="bottom" height={36} iconType="circle" />
                     </PieChart>
                   </ResponsiveContainer>
@@ -250,8 +260,8 @@ export function Analytics() {
               </div>
 
               {/* Bar Chart: Total Completions */}
-              <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
-                <h2 className="text-xl font-bold text-gray-800 mb-6">
+              <div className="bg-white dark:bg-ink-900 rounded-2xl p-6 border border-gray-200 dark:border-ink-700 shadow-sm transition-colors">
+                <h2 className="text-xl font-bold text-brand-ink dark:text-slate-100 mb-6">
                   Total Completions per Habit
                 </h2>
                 <div className="h-72 w-full">
@@ -260,33 +270,28 @@ export function Analytics() {
                       data={streakData}
                       margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
                       <XAxis
                         dataKey="name"
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: '#6b7280', fontSize: 11 }}
+                        tick={{ fill: tickColor, fontSize: 11 }}
                         dy={10}
                       />
                       <YAxis
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: '#9ca3af', fontSize: 12 }}
+                        tick={{ fill: tickColor, fontSize: 12 }}
                         dx={-10}
                         allowDecimals={false}
                       />
                       <Tooltip
-                        cursor={{ fill: '#f3f4f6' }}
-                        contentStyle={{
-                          borderRadius: '12px',
-                          border: 'none',
-                          boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
-                        }}
+                        cursor={{ fill: isDark ? '#0F2438' : '#f3f4f6' }}
+                        contentStyle={tooltipStyle}
                       />
-                      {/* Only one bar now, showing total lifetime completions! */}
                       <Bar
                         dataKey="Completions"
-                        fill="#10b981"
+                        fill={isDark ? '#98CE3F' : '#34AE52'}
                         radius={[4, 4, 0, 0]}
                         maxBarSize={60}
                       />

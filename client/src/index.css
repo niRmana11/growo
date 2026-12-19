@@ -12,8 +12,23 @@
   --color-ink: #02101d;
   --color-gray: #707782;
   --color-paper: #fafafa;
+  --bg-canvas: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f3f5f7;
+  --border-subtle: #e5e7eb;
+  --text-primary: #02101d;
+  --text-secondary: #707782;
   --gradient-brand: linear-gradient(135deg, #aad23c 0%, #249a58 100%);
   --gradient-icon: linear-gradient(180deg, #9fcc3f 0%, #1c9757 100%);
+}
+
+html.dark {
+  --bg-canvas: #02101d;
+  --bg-surface: #091928;
+  --bg-elevated: #0f2438;
+  --border-subtle: #1a3248;
+  --text-primary: #f3f6f9;
+  --text-secondary: #94a3b8;
 }
 
 * {
@@ -28,9 +43,10 @@ html {
 }
 
 body {
-  background-color: var(--color-paper);
-  color: var(--color-ink);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
   line-height: 1.6;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 /* Utility Classes */
@@ -43,11 +59,11 @@ body {
 }
 
 .btn-secondary {
-  @apply px-4 py-2 bg-slate-200 text-[#02101D] rounded-lg hover:bg-slate-300 transition-colors font-medium;
+  @apply px-4 py-2 bg-slate-200 dark:bg-ink-800 text-[#02101D] dark:text-slate-100 rounded-lg hover:bg-slate-300 dark:hover:bg-ink-700 transition-colors font-medium;
 }
 
 .card {
-  @apply bg-white rounded-lg shadow-sm border border-slate-100 p-4 md:p-6;
+  @apply bg-white dark:bg-ink-900 rounded-lg shadow-sm border border-slate-100 dark:border-ink-700 p-4 md:p-6;
 }
 
 .text-gradient {

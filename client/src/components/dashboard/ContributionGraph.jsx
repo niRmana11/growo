@@ -22,24 +22,24 @@ export function ContributionGraph({
   });
 
   const getIntensityColor = (count, date) => {
-    // 1. If this date was BEFORE the user created their account, make it neutral gray
-    if (date < joinedDate) return 'bg-slate-100';
+    // 1. If this date was BEFORE the user created their account, make it subtle neutral
+    if (date < joinedDate) return 'bg-slate-100 dark:bg-ink-800/50';
 
-    // if they missed the day entirely
-    if (count === 0) return 'bg-red-500';
+    // 2. If they missed the day entirely
+    if (count === 0) return 'bg-red-500/80 dark:bg-red-900/70';
 
-    // prevent division by zero if they haven't created any habits yet
-    if (totalHabits === 0) return 'bg-green-100';
+    // 3. Prevent division by zero if they haven't created any habits yet
+    if (totalHabits === 0) return 'bg-growo-100 dark:bg-emerald-950';
 
     const percentage = count / totalHabits;
 
-    if (percentage >= 1) return 'bg-green-600'; // 100% (Perfect Day!)
-    if (percentage >= 0.8) return 'bg-green-500'; // 80% - 99%
-    if (percentage >= 0.6) return 'bg-green-400'; // 60% - 79%
-    if (percentage >= 0.4) return 'bg-green-300'; // 40% - 59%
-    if (percentage >= 0.2) return 'bg-green-200'; // 20% - 39%
+    if (percentage >= 1) return 'bg-brand-forest dark:bg-brand-lime'; // 100% (Perfect Day!)
+    if (percentage >= 0.8) return 'bg-brand-green dark:bg-growo-500'; // 80% - 99%
+    if (percentage >= 0.6) return 'bg-growo-400 dark:bg-growo-600'; // 60% - 79%
+    if (percentage >= 0.4) return 'bg-growo-300 dark:bg-growo-800'; // 40% - 59%
+    if (percentage >= 0.2) return 'bg-growo-200 dark:bg-growo-900'; // 20% - 39%
 
-    return 'bg-green-100'; // Less than 20%
+    return 'bg-growo-100 dark:bg-emerald-950'; // Less than 20%
   };
 
   for (let i = 29; i >= 0; i--) {
@@ -60,10 +60,12 @@ export function ContributionGraph({
 
   return (
     <div
-      className={`bg-white hover:bg-emerald-50 border border-gray-100 rounded-2xl p-6 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 ${className}`}
+      className={`bg-white dark:bg-ink-900 border border-gray-200 dark:border-ink-700 rounded-2xl p-6 shadow-sm transition-colors ${className}`}
     >
       {/* 1. Title at the top */}
-      <h3 className="text-xl font-bold text-gray-800 mb-4">30-Day Activity Heatmap</h3>
+      <h3 className="text-xl font-bold text-brand-ink dark:text-slate-100 mb-4">
+        30-Day Activity Heatmap
+      </h3>
 
       {/* 2. Squares perfectly centered in the remaining space */}
       <div className="flex-1 flex flex-col justify-center">
@@ -79,22 +81,22 @@ export function ContributionGraph({
       </div>
 
       {/* 3. Legend at the bottom */}
-      <div className="mt-4 flex gap-3 text-xs font-medium items-center text-gray-500">
+      <div className="mt-4 flex flex-wrap gap-2 text-xs font-medium items-center text-brand-gray dark:text-slate-400">
         <span>Empty</span>
-        <div className="w-3.5 h-3.5 bg-slate-500 rounded-[3px]"></div>
+        <div className="w-3.5 h-3.5 bg-slate-200 dark:bg-ink-800 rounded-[3px]"></div>
 
-        <span className="ml-2">Missed</span>
-        <div className="w-3.5 h-3.5 bg-red-500 rounded-[3px]"></div>
+        <span className="ml-1.5">Missed</span>
+        <div className="w-3.5 h-3.5 bg-red-500/80 dark:bg-red-900/70 rounded-[3px]"></div>
 
-        <span className="ml-2">Some</span>
+        <span className="ml-1.5">Some</span>
         <div className="flex gap-1">
-          <div className="w-3.5 h-3.5 bg-green-200 rounded-[3px]"></div>
-          <div className="w-3.5 h-3.5 bg-green-300 rounded-[3px]"></div>
-          <div className="w-3.5 h-3.5 bg-green-400 rounded-[3px]"></div>
+          <div className="w-3.5 h-3.5 bg-growo-200 dark:bg-growo-900 rounded-[3px]"></div>
+          <div className="w-3.5 h-3.5 bg-growo-300 dark:bg-growo-800 rounded-[3px]"></div>
+          <div className="w-3.5 h-3.5 bg-growo-400 dark:bg-growo-600 rounded-[3px]"></div>
         </div>
 
-        <span className="ml-2">100%</span>
-        <div className="w-3.5 h-3.5 bg-green-600 rounded-[3px]"></div>
+        <span className="ml-1.5">100%</span>
+        <div className="w-3.5 h-3.5 bg-brand-forest dark:bg-brand-lime rounded-[3px]"></div>
       </div>
     </div>
   );

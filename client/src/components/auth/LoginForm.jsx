@@ -15,7 +15,7 @@ export const LoginForm = ({ onSubmit, error, isLoading }) => {
     <form onSubmit={handleSubmit} className="space-y-5">
       {/* Email input */}
       <div className="space-y-1.5">
-        <label htmlFor="email" className="block text-sm font-bold text-gray-700">
+        <label htmlFor="email" className="block text-sm font-bold text-gray-700 dark:text-slate-200">
           Email Address
         </label>
         <div className="relative">
@@ -30,14 +30,14 @@ export const LoginForm = ({ onSubmit, error, isLoading }) => {
             disabled={isLoading}
             placeholder="you@example.com"
             required
-            className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all bg-gray-50 hover:bg-white focus:bg-white disabled:opacity-50"
+            className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-ink-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-green focus:border-transparent transition-all bg-gray-50 dark:bg-ink-800 text-brand-ink dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 hover:bg-white dark:hover:bg-ink-800 focus:bg-white dark:focus:bg-ink-800 disabled:opacity-50"
           />
         </div>
       </div>
 
       {/* Password input */}
       <div className="space-y-1.5">
-        <label htmlFor="password" className="block text-sm font-bold text-gray-700">
+        <label htmlFor="password" className="block text-sm font-bold text-gray-700 dark:text-slate-200">
           Password
         </label>
         <div className="relative">
@@ -52,14 +52,14 @@ export const LoginForm = ({ onSubmit, error, isLoading }) => {
             disabled={isLoading}
             placeholder="••••••••"
             required
-            className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all bg-gray-50 hover:bg-white focus:bg-white disabled:opacity-50"
+            className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-ink-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-green focus:border-transparent transition-all bg-gray-50 dark:bg-ink-800 text-brand-ink dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 hover:bg-white dark:hover:bg-ink-800 focus:bg-white dark:focus:bg-ink-800 disabled:opacity-50"
           />
         </div>
       </div>
 
       {/* Error message */}
       {error && (
-        <div className="p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-xl font-medium text-center">
+        <div className="p-3 bg-red-50 dark:bg-red-950/50 border border-red-100 dark:border-red-900 text-red-600 dark:text-red-300 text-sm rounded-xl font-medium text-center">
           {error}
         </div>
       )}
@@ -68,7 +68,7 @@ export const LoginForm = ({ onSubmit, error, isLoading }) => {
       <button
         type="submit"
         disabled={isLoading || !email || !password}
-        className="w-full bg-gradient-to-r from-emerald-600 to-green-600 text-white font-bold py-3.5 rounded-xl shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex justify-center items-center gap-2 disabled:opacity-70 disabled:transform-none disabled:shadow-none mt-2"
+        className="w-full bg-gradient-to-r from-brand-forest to-brand-green text-white font-bold py-3.5 rounded-xl shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex justify-center items-center gap-2 disabled:opacity-70 disabled:transform-none disabled:shadow-none mt-2"
       >
         {isLoading ? (
           <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />

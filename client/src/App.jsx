@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './store/authStore';
+import { useThemeStore } from './store/themeStore';
 import { Landing } from './pages/Landing';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
@@ -12,11 +13,13 @@ import { ProtectedRoute } from './components/layout/ProtectedRoute';
 
 function App() {
   const initializeAuth = useAuthStore((state) => state.initializeAuth);
+  const initTheme = useThemeStore((state) => state.initTheme);
 
-  // Initialize auth session on app startup (only once)
+  // Initialize theme and auth session on app startup (only once)
   useEffect(() => {
+    initTheme();
     initializeAuth();
-  }, [initializeAuth]);
+  }, [initTheme, initializeAuth]);
 
   return (
     <Router>
