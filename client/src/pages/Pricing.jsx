@@ -3,6 +3,7 @@ import { useAuth } from '../hooks/useAuth';
 import api from '../services/api';
 import { Check, Sparkles, Loader2, ArrowLeft } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ThemeToggle } from '../components/common/ThemeToggle';
 
 export function Pricing() {
   const { user, isAuthenticated } = useAuth();
@@ -30,32 +31,39 @@ export function Pricing() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-green-50 to-white py-12 px-4 sm:px-6 lg:px-8 font-sans selection:bg-green-200">
+    <div className="min-h-screen bg-gradient-to-b from-growo-50 to-white dark:from-ink-950 dark:to-ink-950 py-12 px-4 sm:px-6 lg:px-8 font-sans selection:bg-growo-200 dark:selection:bg-brand-forest transition-colors">
       <div className="max-w-7xl mx-auto">
-        <Link
-          to={isAuthenticated ? '/dashboard' : '/'}
-          className="inline-flex items-center text-gray-500 hover:text-green-600 mb-8 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          {isAuthenticated ? 'Back to Dashboard' : 'Back to Home'}
-        </Link>
+        <div className="flex items-center justify-between mb-8">
+          <Link
+            to={isAuthenticated ? '/dashboard' : '/'}
+            className="inline-flex items-center text-gray-500 dark:text-slate-400 hover:text-brand-forest dark:hover:text-brand-lime transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            {isAuthenticated ? 'Back to Dashboard' : 'Back to Home'}
+          </Link>
+          <ThemeToggle />
+        </div>
 
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <h1 className="text-4xl font-extrabold text-gray-900 mb-4 tracking-tight">
+          <h1 className="text-4xl font-extrabold text-brand-ink dark:text-slate-50 mb-4 tracking-tight">
             Simple, transparent pricing
           </h1>
-          <p className="text-xl text-gray-600">Invest in your personal growth. Cancel anytime.</p>
+          <p className="text-xl text-brand-gray dark:text-slate-400">
+            Invest in your personal growth. Cancel anytime.
+          </p>
         </div>
 
         <div className="flex flex-col md:flex-row justify-center items-center md:items-stretch gap-8 max-w-5xl mx-auto">
           {/* Free Tier */}
-          <div className="w-full md:w-1/2 bg-white rounded-3xl p-8 border border-gray-200 shadow-sm flex flex-col hover:shadow-lg transition-shadow">
-            <h3 className="text-2xl font-bold text-gray-900 mb-2">Basic</h3>
+          <div className="w-full md:w-1/2 bg-white dark:bg-ink-900 rounded-3xl p-8 border border-gray-200 dark:border-ink-700 shadow-sm flex flex-col transition-colors">
+            <h3 className="text-2xl font-bold text-brand-ink dark:text-slate-50 mb-2">Basic</h3>
             <div className="flex items-baseline gap-2 mb-6">
-              <span className="text-4xl font-extrabold text-gray-900">$0</span>
-              <span className="text-gray-500 font-medium">/ forever</span>
+              <span className="text-4xl font-extrabold text-brand-ink dark:text-slate-50">$0</span>
+              <span className="text-brand-gray dark:text-slate-400 font-medium">/ forever</span>
             </div>
-            <p className="text-gray-600 mb-8">Everything you need to start building daily momentum.</p>
+            <p className="text-brand-gray dark:text-slate-400 mb-8">
+              Everything you need to start building daily momentum.
+            </p>
 
             <ul className="space-y-4 mb-8 flex-1">
               {[
@@ -67,8 +75,8 @@ export function Pricing() {
                 '1 AI pattern insight preview',
               ].map((feature, i) => (
                 <li key={i} className="flex items-start gap-3">
-                  <Check className="w-5 h-5 text-green-500 shrink-0" />
-                  <span className="text-gray-700">{feature}</span>
+                  <Check className="w-5 h-5 text-brand-green dark:text-brand-lime shrink-0" />
+                  <span className="text-gray-700 dark:text-slate-200">{feature}</span>
                 </li>
               ))}
             </ul>
@@ -78,8 +86,8 @@ export function Pricing() {
                 disabled
                 className={`w-full py-4 rounded-xl font-bold cursor-not-allowed transition-colors ${
                   user?.plan !== 'pro'
-                    ? 'bg-gray-100 text-gray-500'
-                    : 'bg-transparent text-gray-400 border border-gray-200'
+                    ? 'bg-gray-100 dark:bg-ink-800 text-gray-500 dark:text-slate-400'
+                    : 'bg-transparent text-gray-400 dark:text-slate-500 border border-gray-200 dark:border-ink-700'
                 }`}
               >
                 {user?.plan !== 'pro' ? 'Current Plan' : 'Basic Tier'}
@@ -87,7 +95,7 @@ export function Pricing() {
             ) : (
               <Link
                 to="/register"
-                className="w-full py-4 rounded-xl font-bold text-center bg-gray-900 hover:bg-gray-800 text-white transition-colors"
+                className="w-full py-4 rounded-xl font-bold text-center bg-brand-ink dark:bg-ink-800 hover:bg-gray-800 dark:hover:bg-ink-700 text-white border border-transparent dark:border-ink-600 transition-colors"
               >
                 Start for Free
               </Link>
@@ -95,7 +103,7 @@ export function Pricing() {
           </div>
 
           {/* Pro Tier */}
-          <div className="w-full md:w-1/2 bg-green-600 rounded-3xl p-8 border-2 border-emerald-400 shadow-xl flex flex-col relative transform md:-translate-y-4">
+          <div className="w-full md:w-1/2 bg-gradient-to-b from-brand-green to-brand-forest rounded-3xl p-8 border-2 border-brand-lime/70 shadow-xl flex flex-col relative transform md:-translate-y-4">
             <div className="absolute top-0 right-6 transform -translate-y-1/2">
               <span className="bg-gradient-to-r from-amber-200 to-yellow-400 text-yellow-900 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide shadow-sm flex items-center gap-1">
                 <Sparkles className="w-3 h-3" /> Most Popular
@@ -105,9 +113,9 @@ export function Pricing() {
             <h3 className="text-2xl font-bold text-white mb-2">GrowO Pro</h3>
             <div className="flex items-baseline gap-2 mb-6 text-white">
               <span className="text-4xl font-extrabold">$4.99</span>
-              <span className="text-green-100 font-medium">/ month</span>
+              <span className="text-growo-100 font-medium">/ month</span>
             </div>
-            <p className="text-green-100 mb-8">
+            <p className="text-growo-100 mb-8">
               Supercharge your growth with unlimited tracking and personalized AI coaching.
             </p>
 
@@ -121,7 +129,7 @@ export function Pricing() {
                 'Priority support & early access to new features',
               ].map((feature, i) => (
                 <li key={i} className="flex items-start gap-3">
-                  <Check className="w-5 h-5 text-green-200 shrink-0" />
+                  <Check className="w-5 h-5 text-growo-200 shrink-0" />
                   <span className="text-white">{feature}</span>
                 </li>
               ))}
@@ -132,8 +140,8 @@ export function Pricing() {
               disabled={isLoading || user?.plan === 'pro'}
               className={`w-full py-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-all ${
                 user?.plan === 'pro'
-                  ? 'bg-green-800 text-green-100 cursor-default shadow-inner'
-                  : 'bg-white text-green-700 hover:bg-green-50 shadow-md hover:shadow-lg hover:-translate-y-0.5'
+                  ? 'bg-brand-ink/40 text-growo-100 cursor-default shadow-inner'
+                  : 'bg-white text-brand-forest hover:bg-growo-50 shadow-md hover:shadow-lg hover:-translate-y-0.5'
               }`}
             >
               {isLoading ? (

@@ -1,4 +1,3 @@
-import React from 'react';
 import agentHappy from '../../assets/brand/agent/agent-happy.svg';
 
 export function TodayProgress({ habits }) {
@@ -17,27 +16,29 @@ export function TodayProgress({ habits }) {
   const progressPercentage = total === 0 ? 0 : Math.round((completed / total) * 100);
 
   return (
-    <div className="bg-white hover:bg-emerald-50 border border-gray-200 rounded-lg p-6 mb-8 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+    <div className="bg-white dark:bg-ink-900 border border-gray-200 dark:border-ink-700 rounded-xl p-6 mb-8 shadow-sm transition-colors">
       <div className="flex justify-between items-end mb-2">
         <div>
-          <h3 className="text-lg font-bold text-gray-900">Today's Progress</h3>
-          <p className="text-sm text-gray-500">
+          <h3 className="text-lg font-bold text-brand-ink dark:text-slate-50">Today's Progress</h3>
+          <p className="text-sm text-brand-gray dark:text-slate-400">
             {completed} of {total} habits completed
           </p>
         </div>
-        <div className="text-3xl font-bold text-green-600">{progressPercentage}%</div>
+        <div className="text-3xl font-bold text-brand-forest dark:text-brand-lime tabular-nums">
+          {progressPercentage}%
+        </div>
       </div>
 
       {/* Animated Progress Bar */}
-      <div className="w-full bg-gray-100 rounded-full h-4 overflow-hidden mt-4">
+      <div className="w-full bg-gray-100 dark:bg-ink-800 rounded-full h-3.5 overflow-hidden mt-4">
         <div
-          className="bg-green-500 h-4 rounded-full transition-all duration-1000 ease-out"
+          className="bg-gradient-to-r from-brand-green to-brand-lime h-3.5 rounded-full transition-all duration-1000 ease-out"
           style={{ width: `${progressPercentage}%` }}
         ></div>
       </div>
 
       {progressPercentage === 100 && total > 0 && (
-        <div className="text-sm text-brand-forest font-medium mt-4 flex items-center justify-center gap-2 bg-growo-50 border border-growo-200 py-2.5 px-4 rounded-lg">
+        <div className="text-sm text-brand-forest dark:text-brand-lime font-medium mt-4 flex items-center justify-center gap-2 bg-growo-50 dark:bg-ink-800 border border-growo-200 dark:border-ink-700 py-2.5 px-4 rounded-lg">
           <img src={agentHappy} alt="GrowO celebrating" className="w-9 h-9 object-contain" />
           <span>Incredible work! You crushed all your habits today!</span>
         </div>
