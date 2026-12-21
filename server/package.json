@@ -33,7 +33,7 @@
     "jsonwebtoken": "^9.0.0",
     "mongoose": "^9.13.6",
     "morgan": "^1.10.0",
-    "resend": "^2.1.0",
+    "resend": "^6.50.0",
     "validator": "^13.15.35"
   },
   "devDependencies": {
