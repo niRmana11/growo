@@ -188,11 +188,12 @@ export function Dashboard() {
     }
   };
 
-  // Handle mark complete
-  const handleMarkComplete = async (habitId) => {
-    const updated = await logCompletion(habitId);
+  // Handle mark complete (supports optional reflection note & mood)
+  const handleMarkComplete = async (habitId, logData) => {
+    const updated = await logCompletion(habitId, logData);
     if (updated) {
-      toast.success(`Checked in "${updated.name}" - streak: ${updated.currentStreak}d!`);
+      const noteSuffix = logData?.notes ? ' (reflection saved)' : '';
+      toast.success(`Checked in "${updated.name}" - streak: ${updated.currentStreak}d!${noteSuffix}`);
     }
   };
 

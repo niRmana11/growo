@@ -99,12 +99,12 @@ export const useHabits = () => {
     [setLoading, clearError, removeHabit, setError]
   );
 
-  // Log completion (mark as done today)
+  // Log completion (mark as done today, optionally with reflection note & mood)
   const logCompletion = useCallback(
-    async (habitId) => {
+    async (habitId, logData = {}) => {
       try {
         clearError();
-        const response = await habitService.logHabitCompletion(habitId);
+        const response = await habitService.logHabitCompletion(habitId, logData);
         if (response.success) {
           // Update the habit with new streak data
           updateHabit(habitId, response.data);
