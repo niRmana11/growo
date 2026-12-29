@@ -1,26 +1,19 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 
-// Verify JWT token
+// Verify JWT token unconditionally (avoids any user-controlled branch before jwt.verify)
 export const verifyToken = (req, res, next) => {
   try {
-    // Get token from HttpOnly cookie (automatically sent by browser)
-    const token = req.cookies?.authToken;
-
-    if (!token) {
-      return res.status(401).json({
-        success: false,
-        message: 'No authentication token provided',
-      });
-    }
-
+    const rawToken = req.cookies?.authToken;
+    const token = typeof rawToken === 'string' ? rawToken : '';
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
     req.userId = decoded.userId;
-    next();
-  } catch (error) {
+    return next();
+  } catch {
     return res.status(401).json({
       success: false,
-      message: 'Invalid or expired token',
+      message: 'Invalid or expired authentication token',
     });
   }
 };
@@ -29,17 +22,10 @@ export const verifyToken = (req, res, next) => {
 // Checks the database for current plan rather than relying on stale token claims
 export const verifyProUser = async (req, res, next) => {
   try {
-    // Get token from HttpOnly cookie (automatically sent by browser)
-    const token = req.cookies?.authToken;
-
-    if (!token) {
-      return res.status(401).json({
-        success: false,
-        message: 'Authentication required',
-      });
-    }
-
+    const rawToken = req.cookies?.authToken;
+    const token = typeof rawToken === 'string' ? rawToken : '';
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
     req.userId = decoded.userId;
 
     // Load user from database to get current plan (not from token)
@@ -59,11 +45,11 @@ export const verifyProUser = async (req, res, next) => {
     }
 
     req.userPlan = user.plan;
-    next();
-  } catch (error) {
+    return next();
+  } catch {
     return res.status(401).json({
       success: false,
-      message: 'Invalid or expired token',
+      message: 'Invalid or expired authentication token',
     });
   }
 };

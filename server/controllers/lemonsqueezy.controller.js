@@ -1,25 +1,36 @@
 import { lemonSqueezySetup, createCheckout } from '@lemonsqueezy/lemonsqueezy.js';
+import mongoose from 'mongoose';
 import User from '../models/User.js';
 import crypto from 'crypto';
 
-// Helper: locate the user reliably across all lifecycle webhook events
-// Priority: custom_data.user_id -> saved customer ID -> normalized user email
+// Strip CR/LF characters before logging external strings (prevents Log Injection / CWE-117)
+const sanitizeLogValue = (value) =>
+  String(value ?? 'unknown')
+    .replace(/[\r\n]/g, '')
+    .slice(0, 120);
+
+// Helper: locate the user safely across all lifecycle webhook events
+// Validates primitive types + ObjectId format and uses explicit $eq to prevent NoSQL injection
 const findUserForWebhook = async (event) => {
   const userId = event.meta?.custom_data?.user_id;
-  if (userId) {
+  if (typeof userId === 'string' && mongoose.Types.ObjectId.isValid(userId)) {
     const userById = await User.findById(userId);
     if (userById) return userById;
   }
 
   const customerId = event.data?.attributes?.customer_id;
-  if (customerId) {
-    const userByCustomer = await User.findOne({ stripeCustomerId: customerId.toString() });
+  if (typeof customerId === 'string' || typeof customerId === 'number') {
+    const userByCustomer = await User.findOne({
+      stripeCustomerId: { $eq: String(customerId) },
+    });
     if (userByCustomer) return userByCustomer;
   }
 
   const email = event.data?.attributes?.user_email;
-  if (email) {
-    return await User.findOne({ email: email.trim().toLowerCase() });
+  if (typeof email === 'string' && email.trim().length > 0) {
+    return await User.findOne({
+      email: { $eq: email.trim().toLowerCase() },
+    });
   }
 
   return null;
@@ -30,7 +41,7 @@ export const createCheckoutSession = async (req, res) => {
     // Setup Lemon Squeezy at runtime so process.env is loaded
     lemonSqueezySetup({
       apiKey: process.env.LEMON_SQUEEZY_API_KEY,
-      onError: (error) => console.error('Lemon Squeezy Error:', error),
+      onError: (error) => console.error('Lemon Squeezy Error:', sanitizeLogValue(error?.message)),
     });
     const userId = req.userId;
 
@@ -56,14 +67,14 @@ export const createCheckoutSession = async (req, res) => {
     });
 
     if (error) {
-      console.error('Lemon Squeezy Checkout Error:', error);
+      console.error('Lemon Squeezy Checkout Error:', sanitizeLogValue(error?.message));
       return res.status(500).json({ success: false, message: 'Could not create checkout session' });
     }
 
-    res.json({ success: true, url: data.data.attributes.url });
+    return res.json({ success: true, url: data.data.attributes.url });
   } catch (error) {
-    console.error('Lemon Squeezy Checkout Exception:', error);
-    res.status(500).json({ success: false, message: 'Could not create checkout session' });
+    console.error('Lemon Squeezy Checkout Exception:', sanitizeLogValue(error?.message));
+    return res.status(500).json({ success: false, message: 'Could not create checkout session' });
   }
 };
 
@@ -73,31 +84,34 @@ export const handleWebhook = async (req, res) => {
     const signature = req.headers['x-signature'];
 
     if (!secret) {
-      return res.status(500).send('Webhook secret missing');
+      return res.status(500).json({ success: false, message: 'Webhook secret missing' });
     }
 
     // Verify the Lemon Squeezy signature using HMAC SHA256 + constant-time comparison
     const hmac = crypto.createHmac('sha256', secret);
     const digest = Buffer.from(hmac.update(req.body).digest('hex'), 'utf8');
-    const signatureBuffer = Buffer.from(signature || '', 'utf8');
+    const signatureBuffer = Buffer.from(typeof signature === 'string' ? signature : '', 'utf8');
 
     if (
       digest.length !== signatureBuffer.length ||
       !crypto.timingSafeEqual(digest, signatureBuffer)
     ) {
       console.error('Lemon Squeezy Webhook signature verification failed');
-      return res.status(400).send('Webhook signature verification failed');
+      return res.status(400).json({ success: false, message: 'Webhook signature verification failed' });
     }
 
     // Parse the JSON now that signature verification succeeded
     const event = JSON.parse(req.body.toString());
-    const eventName = event.meta?.event_name;
-    const status = event.data?.attributes?.status;
+    const eventName = typeof event.meta?.event_name === 'string' ? event.meta.event_name : 'unknown';
+    const status = typeof event.data?.attributes?.status === 'string' ? event.data.attributes.status : 'unknown';
     const customerId = event.data?.attributes?.customer_id;
+
+    const safeEventName = sanitizeLogValue(eventName);
+    const safeStatus = sanitizeLogValue(status);
 
     const user = await findUserForWebhook(event);
     if (!user) {
-      console.warn(`Lemon Squeezy webhook (${eventName}): no matching user found.`);
+      console.warn('Lemon Squeezy webhook: no matching user found for event', safeEventName);
       return res.json({ received: true });
     }
 
@@ -106,41 +120,41 @@ export const handleWebhook = async (req, res) => {
       case 'subscription_created':
       case 'subscription_resumed': {
         user.plan = 'pro';
-        if (customerId) user.stripeCustomerId = customerId.toString();
+        if (typeof customerId === 'string' || typeof customerId === 'number') {
+          user.stripeCustomerId = String(customerId);
+        }
         await user.save();
-        console.log(`User ${user._id} upgraded to PRO via ${eventName}`);
+        console.log('User upgraded to PRO:', user._id.toString(), 'event:', safeEventName);
         break;
       }
 
       case 'subscription_updated': {
-        // Active / on_trial keeps Pro; expired / unpaid downgrades to Free.
-        // Note: 'cancelled' keeps Pro until billing period ends (when subscription_expired fires).
-        if (customerId) user.stripeCustomerId = customerId.toString();
+        if (typeof customerId === 'string' || typeof customerId === 'number') {
+          user.stripeCustomerId = String(customerId);
+        }
         if (status === 'active' || status === 'on_trial') {
           user.plan = 'pro';
         } else if (status === 'expired' || status === 'unpaid') {
           user.plan = 'free';
         }
         await user.save();
-        console.log(`User ${user._id} updated via subscription_updated (status=${status}, plan=${user.plan})`);
+        console.log('User subscription updated:', user._id.toString(), 'status:', safeStatus, 'plan:', user.plan);
         break;
       }
 
       case 'subscription_expired': {
         user.plan = 'free';
         await user.save();
-        console.log(`User ${user._id} downgraded to FREE via subscription_expired`);
+        console.log('User downgraded to FREE via subscription_expired:', user._id.toString());
         break;
       }
 
       case 'subscription_cancelled': {
-        // Users retain Pro access until the end of their paid billing cycle;
-        // Lemon Squeezy will fire subscription_expired when access actually ends.
         if (status === 'expired') {
           user.plan = 'free';
           await user.save();
         }
-        console.log(`User ${user._id} cancelled subscription (status=${status}, plan=${user.plan})`);
+        console.log('User cancelled subscription:', user._id.toString(), 'status:', safeStatus, 'plan:', user.plan);
         break;
       }
 
@@ -149,18 +163,18 @@ export const handleWebhook = async (req, res) => {
           user.plan = 'free';
           await user.save();
         }
-        console.warn(`Payment failed for user ${user._id} (status=${status}, plan=${user.plan})`);
+        console.warn('Payment failed for user:', user._id.toString(), 'status:', safeStatus, 'plan:', user.plan);
         break;
       }
 
       default:
-        console.log(`Unhandled Lemon Squeezy event: ${eventName}`);
+        console.log('Unhandled Lemon Squeezy event:', safeEventName);
     }
 
-    // Always return 200 to acknowledge receipt of verified events
+    // Always return 200 JSON to acknowledge receipt of verified events
     return res.json({ received: true });
   } catch (err) {
-    console.error(`Webhook Error: ${err.message}`);
-    return res.status(400).send(`Webhook Error: ${err.message}`);
+    console.error('Webhook processing error:', sanitizeLogValue(err?.message));
+    return res.status(400).json({ success: false, message: 'Invalid webhook payload' });
   }
 };

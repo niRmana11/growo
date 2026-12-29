@@ -7,6 +7,9 @@ import authRoutes from './routes/auth.routes.js';
 import habitRoutes from './routes/habit.routes.js';
 import aiRoutes from './routes/ai.routes.js';
 import lemonsqueezyRoutes from './routes/lemonsqueezy.routes.js';
+import { handleWebhook } from './controllers/lemonsqueezy.controller.js';
+import { doubleCsrfProtection, invalidCsrfTokenError } from './middleware/csrf.middleware.js';
+import { webhookRateLimiter } from './middleware/rateLimit.middleware.js';
 
 const app = express();
 
@@ -23,18 +26,28 @@ app.use(
   })
 );
 
-// Logging & parsing middleware
+// Request logging
 app.use(morgan('dev'));
-app.use(cookieParser()); // Move this UP here!
 
-// LEMON SQUEEZY WEBHOOK ROUTE (Must be mounted BEFORE express.json())
-app.use('/api/lemonsqueezy', lemonsqueezyRoutes);
+// LEMON SQUEEZY WEBHOOK ROUTE (Mounted BEFORE cookieParser, express.json, and CSRF:
+// server-to-server webhook verified via HMAC SHA-256 on raw body, never uses browser cookies)
+app.post(
+  '/api/lemonsqueezy/webhook',
+  webhookRateLimiter,
+  express.raw({ type: 'application/json' }),
+  handleWebhook
+);
 
-// JSON parsers (Must be AFTER Lemon Squeezy so webhook gets raw body)
+// Browser cookie & body parsers (every route below this point is protected by CSRF)
+app.use(cookieParser());
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ limit: '10kb', extended: true }));
 
-// API routes
+// Double-Submit Cookie CSRF protection for all browser state-changing routes
+// (GET / HEAD / OPTIONS are ignored automatically)
+app.use(doubleCsrfProtection);
+
+// Health & API metadata routes
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     success: true,
@@ -43,7 +56,6 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// API Documentation endpoint
 app.get('/api', (req, res) => {
   res.status(200).json({
     success: true,
@@ -52,25 +64,22 @@ app.get('/api', (req, res) => {
     tagline: 'Grow every day. Go every day.',
     endpoints: {
       health: 'GET /api/health',
+      csrf: 'GET /api/auth/csrf-token',
       auth: 'POST /api/auth/register, POST /api/auth/login',
       habits: 'GET/POST /api/habits',
-      logs: 'GET/POST /api/logs',
-      ai: 'POST /api/ai/summary, POST /api/ai/coach',
-      subscription: 'GET/POST /api/subscription',
+      ai: 'GET /api/ai/summary, POST /api/ai/chat, GET /api/ai/insights',
+      billing: 'POST /api/lemonsqueezy/create-checkout',
     },
   });
 });
 
-// Auth routes
+// Application routes
 app.use('/api/auth', authRoutes);
-
-// Habit routes
 app.use('/api/habits', habitRoutes);
-
-// AI routes
 app.use('/api/ai', aiRoutes);
+app.use('/api/lemonsqueezy', lemonsqueezyRoutes);
 
-// Error handling
+// 404 handler
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -81,8 +90,16 @@ app.use((req, res) => {
 
 // Global error handler
 app.use((err, req, res, next) => {
+  if (err === invalidCsrfTokenError || err?.code === 'EBADCSRFTOKEN') {
+    return res.status(403).json({
+      success: false,
+      code: 'EBADCSRFTOKEN',
+      message: 'Invalid or missing CSRF token',
+    });
+  }
+
   console.error('Error:', err.message);
-  res.status(err.status || 500).json({
+  return res.status(err.status || 500).json({
     success: false,
     message: err.message || 'Internal server error',
     ...(process.env.NODE_ENV === 'development' && { stack: err.stack }),
