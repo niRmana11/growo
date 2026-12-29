@@ -3,8 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.js';
 import { Navbar } from '../components/layout/Navbar.jsx';
 import { chatWithCoach } from '../services/aiService.js';
-import { Send, User, ArrowLeft } from 'lucide-react';
+import { Send, User, ArrowLeft, Sparkles } from 'lucide-react';
 import { UpgradeModal } from '../components/common/UpgradeModal.jsx';
+
+const QUICK_PROMPTS = [
+  'Which habit am I slipping on this week?',
+  'How do I protect my longest streak?',
+  'Give me a focused 7-day plan for my coding habits',
+];
+
+const MAX_MESSAGE_LENGTH = 500;
 import agentWhite from '../assets/brand/agent/agent-white.svg';
 import agentThinking from '../assets/brand/agent/agent-thinking.svg';
 import agentTalking from '../assets/brand/agent/agent-talking.svg';
@@ -53,11 +61,11 @@ export function Coach() {
     navigate('/login');
   };
 
-  const handleSend = async (e) => {
-    e.preventDefault();
-    if (!input.trim() || isGated) return;
+  const sendMessageText = async (text) => {
+    const trimmed = text.trim();
+    if (!trimmed || isLoading || isGated) return;
 
-    const userMessage = { id: Date.now(), sender: 'user', text: input.trim() };
+    const userMessage = { id: Date.now(), sender: 'user', text: trimmed };
     setMessages((prev) => [...prev, userMessage]);
     setInput('');
     setIsLoading(true);
@@ -83,6 +91,11 @@ export function Coach() {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleSend = async (e) => {
+    e.preventDefault();
+    await sendMessageText(input);
   };
 
   return (
@@ -205,11 +218,30 @@ export function Coach() {
 
           {/* Input Area */}
           <div className="p-4 bg-white dark:bg-ink-900 border-t border-gray-100 dark:border-ink-700">
+            {/* Developer Quick-Prompt Starter Chips (shown before first user message) */}
+            {messages.length === 1 && !isGated && (
+              <div className="mb-3 flex flex-wrap gap-2">
+                {QUICK_PROMPTS.map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    onClick={() => sendMessageText(prompt)}
+                    disabled={isLoading}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-growo-50 dark:bg-ink-800 hover:bg-growo-100 dark:hover:bg-brand-green/15 text-brand-forest dark:text-brand-lime border border-growo-200 dark:border-ink-700 hover:border-brand-green/50 transition-colors disabled:opacity-50"
+                  >
+                    <Sparkles className="w-3 h-3 shrink-0" />
+                    <span>{prompt}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
             <form onSubmit={handleSend} className="flex gap-2 relative">
               <input
                 ref={inputRef}
                 type="text"
                 value={input}
+                maxLength={MAX_MESSAGE_LENGTH}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask your coach anything..."
                 disabled={isLoading || isGated}
@@ -218,11 +250,24 @@ export function Coach() {
               <button
                 type="submit"
                 disabled={!input.trim() || isLoading || isGated}
+                aria-label="Send message"
                 className="bg-brand-green text-white px-5 rounded-xl hover:bg-brand-forest transition-colors disabled:opacity-50 flex items-center justify-center"
               >
                 <Send size={20} />
               </button>
             </form>
+
+            <div className="mt-1.5 flex justify-end">
+              <span
+                className={`font-mono text-[11px] tabular-nums ${
+                  input.length >= MAX_MESSAGE_LENGTH - 50
+                    ? 'text-amber-500'
+                    : 'text-brand-gray dark:text-slate-500'
+                }`}
+              >
+                {input.length}/{MAX_MESSAGE_LENGTH}
+              </span>
+            </div>
           </div>
         </div>
       </main>

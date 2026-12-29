@@ -32,11 +32,13 @@ export function Analytics() {
   const [isLoading, setIsLoading] = useState(true);
   const [stats, setStats] = useState(null);
   const [trendData, setTrendData] = useState([]);
+  const [trendRange, setTrendRange] = useState(30);
   const [categoryData, setCategoryData] = useState([]);
   const [streakData, setStreakData] = useState([]);
   const [isUpgradeOpen, setIsUpgradeOpen] = useState(false);
 
   const isPro = user?.plan === 'pro';
+  const visibleTrendData = trendRange === 7 ? trendData.slice(-7) : trendData;
 
   // Custom colors for our Pie Chart to match the GrowO theme
   const COLORS = ['#34AE52', '#98CE3F', '#3b82f6', '#f59e0b', '#8b5cf6', '#06b6d4', '#707782'];
@@ -49,6 +51,15 @@ export function Analytics() {
     backgroundColor: isDark ? '#091928' : '#ffffff',
     color: isDark ? '#f3f6f9' : '#02101D',
     boxShadow: '0 4px 12px rgb(0 0 0 / 0.15)',
+  };
+  const tooltipLabelStyle = {
+    color: isDark ? '#94a3b8' : '#707782',
+    fontWeight: 600,
+    marginBottom: '4px',
+  };
+  const tooltipItemStyle = {
+    color: isDark ? '#f3f6f9' : '#02101D',
+    fontWeight: 500,
   };
 
   const handleLogout = async () => {
@@ -143,15 +154,33 @@ export function Analytics() {
           <div className="space-y-6 animate-in fade-in duration-500">
             {/* TOP ROW GRID (Free Tier) */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Left Side: 30-Day Trend (Takes up 2/3 width) */}
+              {/* Left Side: Completion Trend with 7d / 30d Zoom Toggle */}
               <div className="lg:col-span-2 bg-white dark:bg-ink-900 hover:bg-growo-50/60 dark:hover:bg-brand-green/10 rounded-2xl p-6 border border-gray-200 dark:border-ink-700 hover:border-growo-300 dark:hover:border-brand-green/50 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
-                <h2 className="text-xl font-bold text-brand-ink dark:text-slate-100 mb-6">
-                  30-Day Completion Trend
-                </h2>
+                <div className="flex items-center justify-between gap-4 mb-6">
+                  <h2 className="text-xl font-bold text-brand-ink dark:text-slate-100">
+                    {trendRange}-Day Completion Trend
+                  </h2>
+                  <div className="inline-flex rounded-lg bg-gray-100 dark:bg-ink-800 p-1 border border-gray-200 dark:border-ink-700 font-mono text-xs">
+                    {[7, 30].map((days) => (
+                      <button
+                        key={days}
+                        type="button"
+                        onClick={() => setTrendRange(days)}
+                        className={`px-2.5 py-1 rounded-md font-semibold transition-colors ${
+                          trendRange === days
+                            ? 'bg-brand-green text-white shadow-sm'
+                            : 'text-brand-gray dark:text-slate-400 hover:text-brand-ink dark:hover:text-slate-100'
+                        }`}
+                      >
+                        {days}d
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 <div className="h-72 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart
-                      data={trendData}
+                      data={visibleTrendData}
                       margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
                     >
                       <defs>
@@ -178,6 +207,8 @@ export function Analytics() {
                       />
                       <Tooltip
                         contentStyle={tooltipStyle}
+                        labelStyle={tooltipLabelStyle}
+                        itemStyle={tooltipItemStyle}
                         cursor={{ stroke: '#34AE52', strokeWidth: 1, strokeDasharray: '4 4' }}
                       />
                       <Area
@@ -237,25 +268,40 @@ export function Analytics() {
                   Completions by Category
                 </h2>
                 <div className="h-72 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={categoryData}
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={60}
-                        outerRadius={90}
-                        paddingAngle={5}
-                        dataKey="value"
-                      >
-                        {categoryData.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                        ))}
-                      </Pie>
-                      <Tooltip contentStyle={tooltipStyle} />
-                      <Legend verticalAlign="bottom" height={36} iconType="circle" />
-                    </PieChart>
-                  </ResponsiveContainer>
+                  {categoryData.every((c) => c.value === 0) ? (
+                    <div className="h-full flex items-center justify-center text-sm text-brand-gray dark:text-slate-400 font-mono">
+                      Complete a habit to see category breakdown.
+                    </div>
+                  ) : (
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={categoryData}
+                          cx="50%"
+                          cy="50%"
+                          innerRadius={60}
+                          outerRadius={90}
+                          paddingAngle={5}
+                          dataKey="value"
+                        >
+                          {categoryData.map((entry, index) => (
+                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                          ))}
+                        </Pie>
+                        <Tooltip
+                          contentStyle={tooltipStyle}
+                          labelStyle={tooltipLabelStyle}
+                          itemStyle={tooltipItemStyle}
+                        />
+                        <Legend
+                          verticalAlign="bottom"
+                          height={36}
+                          iconType="circle"
+                          wrapperStyle={{ color: tickColor, fontSize: '12px' }}
+                        />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  )}
                 </div>
               </div>
 
@@ -265,38 +311,46 @@ export function Analytics() {
                   Total Completions per Habit
                 </h2>
                 <div className="h-72 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={streakData}
-                      margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-                    >
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
-                      <XAxis
-                        dataKey="name"
-                        axisLine={false}
-                        tickLine={false}
-                        tick={{ fill: tickColor, fontSize: 11 }}
-                        dy={10}
-                      />
-                      <YAxis
-                        axisLine={false}
-                        tickLine={false}
-                        tick={{ fill: tickColor, fontSize: 12 }}
-                        dx={-10}
-                        allowDecimals={false}
-                      />
-                      <Tooltip
-                        cursor={{ fill: isDark ? '#0F2438' : '#f3f4f6' }}
-                        contentStyle={tooltipStyle}
-                      />
-                      <Bar
-                        dataKey="Completions"
-                        fill={isDark ? '#98CE3F' : '#34AE52'}
-                        radius={[4, 4, 0, 0]}
-                        maxBarSize={60}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
+                  {streakData.length === 0 ? (
+                    <div className="h-full flex items-center justify-center text-sm text-brand-gray dark:text-slate-400 font-mono">
+                      Add habits to compare lifetime completions.
+                    </div>
+                  ) : (
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart
+                        data={streakData}
+                        margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                      >
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
+                        <XAxis
+                          dataKey="name"
+                          axisLine={false}
+                          tickLine={false}
+                          tick={{ fill: tickColor, fontSize: 11 }}
+                          dy={10}
+                        />
+                        <YAxis
+                          axisLine={false}
+                          tickLine={false}
+                          tick={{ fill: tickColor, fontSize: 12 }}
+                          dx={-10}
+                          allowDecimals={false}
+                        />
+                        <Tooltip
+                          cursor={{ fill: isDark ? '#0F2438' : '#f3f4f6' }}
+                          contentStyle={tooltipStyle}
+                          labelStyle={tooltipLabelStyle}
+                          itemStyle={tooltipItemStyle}
+                        />
+                        <Bar
+                          dataKey="Completions"
+                          fill={isDark ? '#98CE3F' : '#34AE52'}
+                          radius={[4, 4, 0, 0]}
+                          maxBarSize={60}
+                        />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  )}
                 </div>
               </div>
             </div>
