@@ -26,7 +26,7 @@ export function HabitCard({ habit, onMarkComplete, onEdit, onDelete, isLoading }
   const icon = getHabitIcon(habit.icon);
 
   return (
-    <div className="bg-white dark:bg-ink-900 border border-gray-200 dark:border-ink-700 hover:border-growo-300 dark:hover:border-ink-600 rounded-xl p-4 shadow-sm transition-colors flex flex-col h-full">
+    <div className="bg-white dark:bg-ink-900 hover:bg-growo-50/70 dark:hover:bg-brand-green/10 border border-gray-200 dark:border-ink-700 hover:border-growo-300 dark:hover:border-brand-green/50 rounded-xl p-4 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col h-full">
       {/* HEADER */}
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-3 flex-1">

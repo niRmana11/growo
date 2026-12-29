@@ -34,7 +34,7 @@ export function PatternInsights() {
 
   return (
     <>
-      <div className="bg-white dark:bg-ink-900 border border-gray-200 dark:border-ink-700 rounded-xl p-6 mb-6 shadow-sm transition-colors">
+      <div className="bg-white dark:bg-ink-900 hover:bg-growo-50/70 dark:hover:bg-brand-green/10 border border-gray-200 dark:border-ink-700 hover:border-growo-300 dark:hover:border-brand-green/50 rounded-xl p-6 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
         <div className="flex items-center gap-2 mb-4">
           <Lightbulb className="text-amber-500 dark:text-amber-400 w-5 h-5" />
           <h3 className="text-lg font-bold text-brand-ink dark:text-slate-50">

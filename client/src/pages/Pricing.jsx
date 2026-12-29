@@ -55,7 +55,7 @@ export function Pricing() {
 
         <div className="flex flex-col md:flex-row justify-center items-center md:items-stretch gap-8 max-w-5xl mx-auto">
           {/* Free Tier */}
-          <div className="w-full md:w-1/2 bg-white dark:bg-ink-900 rounded-3xl p-8 border border-gray-200 dark:border-ink-700 shadow-sm flex flex-col transition-colors">
+          <div className="w-full md:w-1/2 bg-white dark:bg-ink-900 hover:bg-growo-50/60 dark:hover:bg-brand-green/10 rounded-3xl p-8 border border-gray-200 dark:border-ink-700 hover:border-growo-300 dark:hover:border-brand-green/50 shadow-sm hover:shadow-lg hover:-translate-y-1 flex flex-col transition-all duration-300">
             <h3 className="text-2xl font-bold text-brand-ink dark:text-slate-50 mb-2">Basic</h3>
             <div className="flex items-baseline gap-2 mb-6">
               <span className="text-4xl font-extrabold text-brand-ink dark:text-slate-50">$0</span>

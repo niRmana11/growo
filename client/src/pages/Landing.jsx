@@ -123,7 +123,7 @@ export function Landing() {
 
           <div className="grid md:grid-cols-3 gap-8">
             {/* Feature 1 */}
-            <div className="bg-growo-50/60 dark:bg-ink-900 p-8 rounded-3xl border border-growo-200/70 dark:border-ink-700 hover:border-brand-green/50 transition-colors">
+            <div className="bg-growo-50/60 dark:bg-ink-900 hover:bg-growo-100/70 dark:hover:bg-brand-green/10 p-8 rounded-3xl border border-growo-200/70 dark:border-ink-700 hover:border-brand-green/60 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
               <div className="bg-white dark:bg-ink-800 w-16 h-16 rounded-2xl flex items-center justify-center shadow-sm mb-6 border border-growo-100 dark:border-ink-700">
                 <Target className="w-7 h-7 text-brand-green dark:text-brand-lime" />
               </div>
@@ -137,7 +137,7 @@ export function Landing() {
             </div>
 
             {/* Feature 2 */}
-            <div className="bg-growo-50/60 dark:bg-ink-900 p-8 rounded-3xl border border-growo-200/70 dark:border-ink-700 hover:border-brand-green/50 transition-colors">
+            <div className="bg-growo-50/60 dark:bg-ink-900 hover:bg-growo-100/70 dark:hover:bg-brand-green/10 p-8 rounded-3xl border border-growo-200/70 dark:border-ink-700 hover:border-brand-green/60 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
               <div className="bg-white dark:bg-ink-800 w-16 h-16 rounded-2xl flex items-center justify-center shadow-sm mb-6 border border-growo-100 dark:border-ink-700">
                 <img src={growoMark} alt="AI Pattern Insights" className="w-8 h-8" />
               </div>
@@ -151,7 +151,7 @@ export function Landing() {
             </div>
 
             {/* Feature 3 */}
-            <div className="bg-growo-50/60 dark:bg-ink-900 p-8 rounded-3xl border border-growo-200/70 dark:border-ink-700 hover:border-brand-green/50 transition-colors">
+            <div className="bg-growo-50/60 dark:bg-ink-900 hover:bg-growo-100/70 dark:hover:bg-brand-green/10 p-8 rounded-3xl border border-growo-200/70 dark:border-ink-700 hover:border-brand-green/60 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
               <div className="bg-white dark:bg-ink-800 w-16 h-16 rounded-2xl flex items-center justify-center shadow-sm mb-6 border border-growo-100 dark:border-ink-700">
                 <img src={growoAgent} alt="GrowO AI Coach" className="w-12 h-12 object-contain" />
               </div>

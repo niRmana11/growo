@@ -144,7 +144,7 @@ export function Analytics() {
             {/* TOP ROW GRID (Free Tier) */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Left Side: 30-Day Trend (Takes up 2/3 width) */}
-              <div className="lg:col-span-2 bg-white dark:bg-ink-900 rounded-2xl p-6 border border-gray-200 dark:border-ink-700 shadow-sm transition-colors">
+              <div className="lg:col-span-2 bg-white dark:bg-ink-900 hover:bg-growo-50/60 dark:hover:bg-brand-green/10 rounded-2xl p-6 border border-gray-200 dark:border-ink-700 hover:border-growo-300 dark:hover:border-brand-green/50 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
                 <h2 className="text-xl font-bold text-brand-ink dark:text-slate-100 mb-6">
                   30-Day Completion Trend
                 </h2>
@@ -232,7 +232,7 @@ export function Analytics() {
               )}
 
               {/* Pie Chart: Categories */}
-              <div className="bg-white dark:bg-ink-900 rounded-2xl p-6 border border-gray-200 dark:border-ink-700 shadow-sm transition-colors">
+              <div className="bg-white dark:bg-ink-900 hover:bg-growo-50/60 dark:hover:bg-brand-green/10 rounded-2xl p-6 border border-gray-200 dark:border-ink-700 hover:border-growo-300 dark:hover:border-brand-green/50 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
                 <h2 className="text-xl font-bold text-brand-ink dark:text-slate-100 mb-6">
                   Completions by Category
                 </h2>
@@ -260,7 +260,7 @@ export function Analytics() {
               </div>
 
               {/* Bar Chart: Total Completions */}
-              <div className="bg-white dark:bg-ink-900 rounded-2xl p-6 border border-gray-200 dark:border-ink-700 shadow-sm transition-colors">
+              <div className="bg-white dark:bg-ink-900 hover:bg-growo-50/60 dark:hover:bg-brand-green/10 rounded-2xl p-6 border border-gray-200 dark:border-ink-700 hover:border-growo-300 dark:hover:border-brand-green/50 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
                 <h2 className="text-xl font-bold text-brand-ink dark:text-slate-100 mb-6">
                   Total Completions per Habit
                 </h2>

@@ -37,7 +37,7 @@ export function WeeklySummary() {
 
   return (
     <>
-      <div className="bg-growo-50/80 dark:bg-ink-900 border border-growo-200 dark:border-ink-700 rounded-xl p-6 shadow-sm relative overflow-hidden transition-colors">
+      <div className="bg-growo-50/80 dark:bg-ink-900 hover:bg-growo-100/70 dark:hover:bg-brand-green/10 border border-growo-200 dark:border-ink-700 hover:border-growo-300 dark:hover:border-brand-green/50 rounded-xl p-6 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 relative overflow-hidden">
         <div className="flex items-center gap-2 mb-4">
           <div className="bg-growo-100 dark:bg-ink-800 p-1.5 rounded-lg">
             <img src={growoMark} alt="GrowO" className="w-5 h-5" />
@@ -55,34 +55,36 @@ export function WeeklySummary() {
           </div>
         ) : error ? (
           <p className="text-red-500 dark:text-red-400 text-sm">{error}</p>
-        ) : (
-          <div className="relative">
+        ) : isGated ? (
+          /* Gated state: blurred teaser sits behind in absolute flow; lock card sits in normal flow so it never clips */
+          <div className="relative py-2">
             <p
-              className={`text-brand-ink dark:text-slate-200 text-sm leading-relaxed whitespace-pre-wrap ${isGated ? 'blur-[4px] select-none opacity-50' : ''}`}
+              aria-hidden="true"
+              className="absolute inset-0 overflow-hidden text-brand-ink dark:text-slate-200 text-sm leading-relaxed blur-[4px] select-none opacity-40 pointer-events-none"
             >
-              {isGated
-                ? 'Based on your data from this week, you are showing incredible consistency in your morning habits. However, you missed your coding habit for 3 days straight. Next week, try setting a 15-minute timer just to open your IDE. Keep going!'
-                : summary}
+              Based on your data from this week, you are showing strong momentum in your morning
+              habits. However, you missed your coding habit for 3 days straight. Next week, try
+              setting a 15-minute timer just to open your IDE. Keep going!
             </p>
 
-            {isGated && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center z-10">
-                <div className="bg-white/95 dark:bg-ink-800/95 backdrop-blur-sm p-4 rounded-xl shadow-lg text-center w-full border border-growo-200 dark:border-ink-700">
-                  <Lock className="w-5 h-5 text-brand-forest dark:text-brand-lime mx-auto mb-2" />
-                  <h4 className="font-bold text-brand-ink dark:text-slate-50 text-sm mb-1">
-                    Weekly Limit Reached
-                  </h4>
-                  <p className="text-xs text-brand-gray dark:text-slate-400 mb-3">{summary}</p>
-                  <button
-                    onClick={() => setIsUpgradeOpen(true)}
-                    className="w-full bg-gradient-to-r from-brand-forest to-brand-green text-white font-bold py-2 px-4 rounded-lg hover:opacity-90 transition-opacity text-sm"
-                  >
-                    Upgrade to Pro
-                  </button>
-                </div>
-              </div>
-            )}
+            <div className="relative z-10 bg-white/95 dark:bg-ink-800/95 backdrop-blur-sm p-5 rounded-xl shadow-lg text-center w-full border border-growo-200 dark:border-ink-700">
+              <Lock className="w-5 h-5 text-brand-forest dark:text-brand-lime mx-auto mb-2" />
+              <h4 className="font-bold text-brand-ink dark:text-slate-50 text-sm mb-1">
+                Weekly Limit Reached
+              </h4>
+              <p className="text-xs text-brand-gray dark:text-slate-400 mb-4">{summary}</p>
+              <button
+                onClick={() => setIsUpgradeOpen(true)}
+                className="w-full bg-gradient-to-r from-brand-forest to-brand-green text-white font-bold py-2.5 px-4 rounded-lg hover:opacity-90 transition-opacity text-sm"
+              >
+                Upgrade to Pro
+              </button>
+            </div>
           </div>
+        ) : (
+          <p className="text-brand-ink dark:text-slate-200 text-sm leading-relaxed whitespace-pre-wrap break-words">
+            {summary}
+          </p>
         )}
       </div>
 
