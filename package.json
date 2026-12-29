@@ -29,6 +29,6 @@
   "author": "niRmana11",
   "license": "MIT",
   "devDependencies": {
-    "concurrently": "^8.2.2"
+    "concurrently": "^10.1.0"
   }
 }
