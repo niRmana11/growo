@@ -18,7 +18,14 @@ const habitLogSchema = new mongoose.Schema(
     },
     notes: {
       type: String,
+      trim: true,
       maxlength: 500,
+    },
+    mood: {
+      type: Number,
+      min: 1,
+      max: 5,
+      default: null,
     },
   },
   { timestamps: true }

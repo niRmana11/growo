@@ -50,10 +50,10 @@ export const deleteHabit = async (habitId) => {
   }
 };
 
-// Log habit completion for today
-export const logHabitCompletion = async (habitId) => {
+// Log habit completion for today (with optional reflection notes and mood 1-5)
+export const logHabitCompletion = async (habitId, logData = {}) => {
   try {
-    const response = await api.post(`/habits/${habitId}/log`);
+    const response = await api.post(`/habits/${habitId}/log`, logData);
     return response.data;
   } catch (error) {
     throw error.response?.data || { success: false, message: error.message };

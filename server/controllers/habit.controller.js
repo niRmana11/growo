@@ -234,14 +234,37 @@ export const logHabitCompletion = async (req, res) => {
       });
     }
 
+    // Optional check-in reflection note & mood (1-5) for future RAG coaching
+    const rawNotes = typeof req.body?.notes === 'string' ? req.body.notes.trim() : '';
+    if (rawNotes.length > 500) {
+      return res.status(400).json({
+        success: false,
+        message: 'Reflection note cannot exceed 500 characters',
+      });
+    }
+
+    let parsedMood = null;
+    if (req.body?.mood !== undefined && req.body?.mood !== null && req.body?.mood !== '') {
+      const moodNum = Number(req.body.mood);
+      if (!Number.isInteger(moodNum) || moodNum < 1 || moodNum > 5) {
+        return res.status(400).json({
+          success: false,
+          message: 'Mood must be an integer between 1 and 5',
+        });
+      }
+      parsedMood = moodNum;
+    }
+
     // Add today's date to completedDates
     habit.completedDates.push(new Date());
 
-    // Create a detailed log entry for the contribution graph
+    // Create a detailed log entry for the contribution graph & AI reflection history
     const habitLog = new HabitLog({
       userId: req.userId,
       habitId: habit._id,
       completedAt: new Date(),
+      ...(rawNotes && { notes: rawNotes }),
+      ...(parsedMood !== null && { mood: parsedMood }),
     });
     await habitLog.save();
 
