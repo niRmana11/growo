@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { X, ArrowRight } from 'lucide-react';
 import { WeeklySummary } from './WeeklySummary.jsx';
 import { PatternInsights } from './PatternInsights.jsx';
@@ -6,6 +7,16 @@ import growoAgentWhite from '../../assets/brand/agent/agent-white.svg';
 import { Link } from 'react-router-dom';
 
 export function AIDrawer({ isOpen, onClose }) {
+  // Close drawer on Escape key press
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (

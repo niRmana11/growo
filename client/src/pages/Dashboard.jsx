@@ -20,6 +20,8 @@ import { ContributionGraph } from '../components/dashboard/ContributionGraph.jsx
 import { AIDrawer } from '../components/ai/AIDrawer.jsx';
 import { ConfirmDeleteModal } from '../components/habits/ConfirmDeleteModal.jsx';
 import { UpgradeModal } from '../components/common/UpgradeModal.jsx';
+import { DEVELOPER_HABIT_TEMPLATES } from '../constants/habits.js';
+import { toast } from '../store/toastStore.js';
 
 export function Dashboard() {
   const navigate = useNavigate();
@@ -88,6 +90,39 @@ export function Dashboard() {
     setModalOpen(true);
   };
 
+  // Developer keyboard shortcut: press 'N' on Dashboard to create a new habit
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      const target = e.target;
+      const isTyping =
+        target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable;
+
+      if (
+        isTyping ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        modalOpen ||
+        isDrawerOpen ||
+        upgradeModalOpen ||
+        habitToDelete
+      ) {
+        return;
+      }
+
+      if (e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        openCreateModal();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [modalOpen, isDrawerOpen, upgradeModalOpen, habitToDelete, user?.plan, habits.length]);
+
   // Open edit modal
   const openEditModal = (habit) => {
     setModalMode('edit');
@@ -99,13 +134,41 @@ export function Dashboard() {
   const handleModalSubmit = async (formData) => {
     try {
       if (modalMode === 'create') {
-        await createNew(formData);
+        const created = await createNew(formData);
+        if (created) toast.success(`Created "${created.name}"`);
       } else {
-        await update(editingHabit._id, formData);
+        const updated = await update(editingHabit._id, formData);
+        if (updated) toast.success(`Updated "${updated.name}"`);
       }
       setModalOpen(false);
     } catch (err) {
       console.error('Error:', err);
+      toast.error('Could not save habit. Please try again.');
+    }
+  };
+
+  // Add a single developer starter template from empty state
+  const handleAddTemplate = async (template) => {
+    if (user?.plan !== 'pro' && habits.length >= 5) {
+      setUpgradeModalOpen(true);
+      return;
+    }
+    const created = await createNew(template);
+    if (created) {
+      toast.success(`Added "${template.name}"`);
+    }
+  };
+
+  // Load all 5 developer starter templates in one click
+  const handleAddAllTemplates = async () => {
+    let addedCount = 0;
+    for (const template of DEVELOPER_HABIT_TEMPLATES) {
+      if (user?.plan !== 'pro' && habits.length + addedCount >= 5) break;
+      const created = await createNew(template);
+      if (created) addedCount += 1;
+    }
+    if (addedCount > 0) {
+      toast.success(`Loaded ${addedCount} developer starter habits!`);
     }
   };
 
@@ -118,14 +181,19 @@ export function Dashboard() {
   // Actually delete the habit when "Yes" is clicked
   const confirmDelete = async () => {
     if (habitToDelete) {
+      const deletedName = habitToDelete.name;
       await remove(habitToDelete._id);
       setHabitToDelete(null); // close modal
+      toast.info(`Deleted "${deletedName}"`);
     }
   };
 
   // Handle mark complete
   const handleMarkComplete = async (habitId) => {
-    await logCompletion(habitId);
+    const updated = await logCompletion(habitId);
+    if (updated) {
+      toast.success(`Checked in "${updated.name}" - streak: ${updated.currentStreak}d!`);
+    }
   };
 
   return (
@@ -191,7 +259,10 @@ export function Dashboard() {
                 className="flex items-center gap-2 px-4 py-2 bg-brand-green hover:bg-brand-forest text-white font-medium rounded-lg transition-colors shadow-sm"
               >
                 <Plus size={20} />
-                New Habit
+                <span>New Habit</span>
+                <kbd className="hidden sm:inline-block ml-1 px-1.5 py-0.5 text-[11px] font-mono font-semibold bg-white/20 rounded text-white/95">
+                  N
+                </kbd>
               </button>
             </div>
 
@@ -211,6 +282,8 @@ export function Dashboard() {
                 onMarkComplete={handleMarkComplete}
                 onEdit={openEditModal}
                 onDelete={handleDeleteClick}
+                onAddTemplate={handleAddTemplate}
+                onAddAllTemplates={handleAddAllTemplates}
               />
             ) : null}
           </div>
@@ -230,7 +303,7 @@ export function Dashboard() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-brand-gray dark:text-slate-400 text-sm">Total Habits</p>
-                    <p className="text-3xl font-bold text-brand-ink dark:text-slate-50 mt-2">
+                    <p className="text-3xl font-mono font-bold text-brand-ink dark:text-slate-50 tabular-nums mt-2">
                       {stats.totalHabits}
                     </p>
                   </div>
@@ -245,7 +318,7 @@ export function Dashboard() {
                   <div>
                     <p className="text-brand-gray dark:text-slate-400 text-sm">Best Streak</p>
                     <div className="flex items-center gap-2 mt-2">
-                      <p className="text-3xl font-bold text-brand-ink dark:text-slate-50">
+                      <p className="text-3xl font-mono font-bold text-brand-ink dark:text-slate-50 tabular-nums">
                         {globalStats.maxStreak}
                       </p>
                       <img src={flameIcon} alt="" className="w-6 h-6" />
@@ -261,7 +334,7 @@ export function Dashboard() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-brand-gray dark:text-slate-400 text-sm">Completions</p>
-                    <p className="text-3xl font-bold text-brand-ink dark:text-slate-50 mt-2">
+                    <p className="text-3xl font-mono font-bold text-brand-ink dark:text-slate-50 tabular-nums mt-2">
                       {stats.totalCompletions}
                     </p>
                   </div>

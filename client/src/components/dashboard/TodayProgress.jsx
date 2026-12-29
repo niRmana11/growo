@@ -21,10 +21,13 @@ export function TodayProgress({ habits }) {
         <div>
           <h3 className="text-lg font-bold text-brand-ink dark:text-slate-50">Today's Progress</h3>
           <p className="text-sm text-brand-gray dark:text-slate-400">
-            {completed} of {total} habits completed
+            <span className="font-mono font-semibold tabular-nums text-brand-ink dark:text-slate-200">
+              {completed}/{total}
+            </span>{' '}
+            habits completed
           </p>
         </div>
-        <div className="text-3xl font-bold text-brand-forest dark:text-brand-lime tabular-nums">
+        <div className="text-3xl font-mono font-bold text-brand-forest dark:text-brand-lime tabular-nums">
           {progressPercentage}%
         </div>
       </div>

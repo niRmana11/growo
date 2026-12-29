@@ -1,7 +1,18 @@
 import { useState } from 'react';
+import { Plus, Sparkles, Terminal } from 'lucide-react';
 import { HabitCard } from './HabitCard.jsx';
+import { DEVELOPER_HABIT_TEMPLATES } from '../../constants/habits.js';
+import { getHabitIcon } from '../../utils/habitIcons.js';
 
-export function HabitList({ habits, isLoading, onMarkComplete, onEdit, onDelete }) {
+export function HabitList({
+  habits,
+  isLoading,
+  onMarkComplete,
+  onEdit,
+  onDelete,
+  onAddTemplate,
+  onAddAllTemplates,
+}) {
   const [filter, setFilter] = useState('all');
 
   const categories = [
@@ -29,22 +40,84 @@ export function HabitList({ habits, isLoading, onMarkComplete, onEdit, onDelete 
       ? new Date(b.lastCompletedAt).toDateString() === today
       : false;
 
-    // If both are incomplete (or both are complete), sort by highest streak
     if (aCompleted === bCompleted) {
       return b.currentStreak - a.currentStreak;
     }
 
-    // Otherwise, push the completed one to the bottom
     return aCompleted ? 1 : -1;
   });
 
+  // Empty state: Developer Quick-Start Templates (no dead blank wall!)
   if (habits.length === 0) {
     return (
-      <div className="text-center py-12">
-        <p className="text-brand-gray dark:text-slate-300 text-lg">No habits yet</p>
-        <p className="text-gray-400 dark:text-slate-500 text-sm mt-1">
-          Create your first habit to get started
-        </p>
+      <div className="bg-white dark:bg-ink-900 border border-gray-200 dark:border-ink-700 rounded-2xl p-6 sm:p-8 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-brand-forest dark:text-brand-lime bg-growo-100 dark:bg-ink-800 px-2.5 py-1 rounded-full mb-2">
+              <Terminal className="w-3.5 h-3.5" />
+              QUICK START FOR DEVELOPERS
+            </div>
+            <h3 className="text-xl font-bold text-brand-ink dark:text-slate-50">
+              Start with proven daily habits
+            </h3>
+            <p className="text-sm text-brand-gray dark:text-slate-400 mt-1">
+              Add individual starter habits below or load the full 5-habit developer stack in one
+              click.
+            </p>
+          </div>
+
+          {onAddAllTemplates && (
+            <button
+              type="button"
+              onClick={onAddAllTemplates}
+              disabled={isLoading}
+              className="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-brand-forest to-brand-green hover:opacity-95 text-white text-sm font-semibold rounded-xl shadow-sm transition-all disabled:opacity-60"
+            >
+              <Sparkles className="w-4 h-4" />
+              Add All 5 Starters
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {DEVELOPER_HABIT_TEMPLATES.map((template) => {
+            const icon = getHabitIcon(template.icon);
+            return (
+              <div
+                key={template.name}
+                className="flex items-start justify-between gap-3 p-4 rounded-xl bg-gray-50/80 dark:bg-ink-800/70 hover:bg-growo-50/70 dark:hover:bg-brand-green/10 border border-gray-200 dark:border-ink-700 hover:border-growo-300 dark:hover:border-brand-green/50 transition-all duration-200"
+              >
+                <div className="flex items-start gap-3 min-w-0">
+                  <img
+                    src={icon?.src}
+                    alt={icon?.label}
+                    className="w-7 h-7 object-contain shrink-0 mt-0.5"
+                  />
+                  <div className="min-w-0">
+                    <h4 className="font-semibold text-sm text-brand-ink dark:text-slate-100 truncate">
+                      {template.name}
+                    </h4>
+                    <p className="text-xs text-brand-gray dark:text-slate-400 mt-0.5 line-clamp-2">
+                      {template.description}
+                    </p>
+                  </div>
+                </div>
+                {onAddTemplate && (
+                  <button
+                    type="button"
+                    onClick={() => onAddTemplate(template)}
+                    disabled={isLoading}
+                    aria-label={`Add ${template.name}`}
+                    className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-ink-900 border border-gray-200 dark:border-ink-600 text-xs font-semibold text-brand-forest dark:text-brand-lime hover:bg-brand-green hover:text-white dark:hover:bg-brand-green dark:hover:text-white hover:border-brand-green transition-colors disabled:opacity-50"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Add
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
     );
   }
@@ -70,7 +143,7 @@ export function HabitList({ habits, isLoading, onMarkComplete, onEdit, onDelete 
 
       {/* Habits count */}
       <div className="mb-4">
-        <p className="text-sm text-brand-gray dark:text-slate-400">
+        <p className="text-sm font-mono text-brand-gray dark:text-slate-400 tabular-nums">
           {filteredHabits.length} habit{filteredHabits.length !== 1 ? 's' : ''}
         </p>
       </div>

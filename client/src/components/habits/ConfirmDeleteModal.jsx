@@ -1,10 +1,26 @@
+import { useEffect } from 'react';
 import { AlertTriangle } from 'lucide-react';
 
 export function ConfirmDeleteModal({ isOpen, onClose, onConfirm, itemName }) {
+  // Close modal on Escape key press
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div
+      className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className="bg-white dark:bg-ink-900 rounded-3xl w-full max-w-sm p-8 shadow-2xl border border-gray-100 dark:border-ink-700 transform transition-all">
         <div className="flex flex-col items-center text-center">
           <div className="w-16 h-16 bg-red-50 dark:bg-red-950/50 text-red-500 dark:text-red-400 rounded-full flex items-center justify-center mb-6 shadow-sm border border-red-100 dark:border-red-900">
