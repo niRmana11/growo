@@ -53,6 +53,9 @@ jobs:
       - name: Audit production dependencies (High & Critical)
         run: npm audit --omit=dev --audit-level=high
 
+      - name: Audit all dependencies including dev tools (Critical)
+        run: npm audit --audit-level=critical
+
   codeql-sast:
     name: Static Security Analysis (CodeQL)
     runs-on: ubuntu-latest
