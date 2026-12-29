@@ -82,21 +82,21 @@ export function HabitCard({ habit, onMarkComplete, onEdit, onDelete, isLoading }
       {/* STATS */}
       <div className="grid grid-cols-3 gap-3 mb-4">
         <div className="text-center">
-          <div className="text-2xl font-bold text-brand-forest dark:text-brand-lime tabular-nums">
+          <div className="text-2xl font-mono font-bold text-brand-forest dark:text-brand-lime tabular-nums">
             {habit.currentStreak}
           </div>
           <div className="text-xs text-brand-gray dark:text-slate-400">Current</div>
         </div>
 
         <div className="text-center">
-          <div className="text-2xl font-bold text-amber-500 dark:text-amber-400 tabular-nums">
+          <div className="text-2xl font-mono font-bold text-amber-500 dark:text-amber-400 tabular-nums">
             {habit.bestStreak}
           </div>
           <div className="text-xs text-brand-gray dark:text-slate-400">Best</div>
         </div>
 
         <div className="text-center">
-          <div className="text-2xl font-bold text-brand-ink dark:text-slate-200 tabular-nums">
+          <div className="text-2xl font-mono font-bold text-brand-ink dark:text-slate-200 tabular-nums">
             {habit.completedDates.length}
           </div>
           <div className="text-xs text-brand-gray dark:text-slate-400">Total</div>

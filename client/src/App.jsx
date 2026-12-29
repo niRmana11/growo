@@ -10,6 +10,7 @@ import { Coach } from './pages/Coach';
 import { Pricing } from './pages/Pricing';
 import { Analytics } from './pages/Analytics';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
+import { ToastContainer } from './components/common/ToastContainer';
 
 function App() {
   const initializeAuth = useAuthStore((state) => state.initializeAuth);
@@ -59,6 +60,7 @@ function App() {
         {/* Catch-all - redirect to home */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <ToastContainer />
     </Router>
   );
 }

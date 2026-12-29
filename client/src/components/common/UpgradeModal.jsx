@@ -1,9 +1,20 @@
 import { X, Sparkles, Loader2 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import api from '../../services/api';
+import { toast } from '../../store/toastStore';
 
 export function UpgradeModal({ isOpen, onClose, featureName = 'This feature' }) {
   const [isLoading, setIsLoading] = useState(false);
+
+  // Close modal on Escape key press
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && !isLoading) onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, isLoading, onClose]);
 
   if (!isOpen) return null;
 
@@ -16,17 +27,24 @@ export function UpgradeModal({ isOpen, onClose, featureName = 'This feature' }) 
       }
     } catch (error) {
       console.error('Failed to start checkout:', error);
-      alert('Checkout failed. Please try again.');
+      toast.error('Unable to start checkout right now. Please try again.');
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isLoading) onClose();
+      }}
+    >
       <div className="bg-white dark:bg-ink-900 border border-gray-200 dark:border-ink-700 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden relative">
         <button
+          type="button"
           onClick={onClose}
+          aria-label="Close upgrade modal"
           className="absolute top-4 right-4 text-white/80 hover:text-white transition-colors z-10"
         >
           <X className="w-5 h-5" />
