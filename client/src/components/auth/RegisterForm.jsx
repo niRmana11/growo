@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { User, Mail, Lock, ArrowRight } from 'lucide-react'; // Premium icons!
+import { User, Mail, Lock, ArrowRight, Eye, EyeOff } from 'lucide-react';
 
 export const RegisterForm = ({ onSubmit, error, isLoading }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [passwordError, setPasswordError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   const handlePasswordChange = (e) => {
     const value = e.target.value;
@@ -43,6 +44,7 @@ export const RegisterForm = ({ onSubmit, error, isLoading }) => {
           <input
             id="name"
             type="text"
+            autoComplete="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             disabled={isLoading}
@@ -65,6 +67,7 @@ export const RegisterForm = ({ onSubmit, error, isLoading }) => {
           <input
             id="email"
             type="email"
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             disabled={isLoading}
@@ -86,14 +89,23 @@ export const RegisterForm = ({ onSubmit, error, isLoading }) => {
           </div>
           <input
             id="password"
-            type="password"
+            type={showPassword ? 'text' : 'password'}
+            autoComplete="new-password"
             value={password}
             onChange={handlePasswordChange}
             disabled={isLoading}
             placeholder="••••••••"
             required
-            className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-ink-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-green focus:border-transparent transition-all bg-gray-50 dark:bg-ink-800 text-brand-ink dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 hover:bg-white dark:hover:bg-ink-800 focus:bg-white dark:focus:bg-ink-800 disabled:opacity-50"
+            className="w-full pl-10 pr-11 py-3 border border-gray-200 dark:border-ink-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-green focus:border-transparent transition-all bg-gray-50 dark:bg-ink-800 text-brand-ink dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 hover:bg-white dark:hover:bg-ink-800 focus:bg-white dark:focus:bg-ink-800 disabled:opacity-50"
           />
+          <button
+            type="button"
+            onClick={() => setShowPassword((prev) => !prev)}
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-brand-forest dark:hover:text-brand-lime transition-colors"
+          >
+            {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+          </button>
         </div>
         {passwordError && (
           <p className="text-amber-500 text-sm font-medium pt-1 px-1">{passwordError}</p>

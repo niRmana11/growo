@@ -73,26 +73,17 @@ body {
   background-clip: text;
 }
 
-/* --- Floating Background Icons Animation --- */
-@keyframes float-up {
-  0% {
-    transform: translateY(10vh) rotate(0deg) scale(0.8);
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  90% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(-110vh) rotate(360deg) scale(1.2);
-    opacity: 0;
-  }
+/* Subtle engineering grid background for Auth & Hero sections */
+.bg-dev-grid {
+  background-image:
+    linear-gradient(to right, rgba(2, 16, 29, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(2, 16, 29, 0.05) 1px, transparent 1px);
+  background-size: 36px 36px;
 }
 
-.floating-icon {
-  animation-name: float-up;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
+html.dark .bg-dev-grid {
+  background-image:
+    linear-gradient(to right, rgba(152, 206, 63, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(152, 206, 63, 0.07) 1px, transparent 1px);
+  background-size: 36px 36px;
 }
