@@ -26,12 +26,11 @@ app.use(
   })
 );
 
-// Logging & cookie parsing middleware
+// Request logging
 app.use(morgan('dev'));
-app.use(cookieParser());
 
-// LEMON SQUEEZY WEBHOOK ROUTE (Mounted BEFORE express.json() and CSRF:
-// requires raw body for HMAC SHA-256 signature verification, not browser cookies)
+// LEMON SQUEEZY WEBHOOK ROUTE (Mounted BEFORE cookieParser, express.json, and CSRF:
+// server-to-server webhook verified via HMAC SHA-256 on raw body, never uses browser cookies)
 app.post(
   '/api/lemonsqueezy/webhook',
   webhookRateLimiter,
@@ -39,13 +38,14 @@ app.post(
   handleWebhook
 );
 
-// JSON parsers (Must be AFTER Lemon Squeezy webhook so webhook receives raw body)
+// Browser cookie & body parsers (every route below this point is protected by CSRF)
+app.use(cookieParser());
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ limit: '10kb', extended: true }));
 
-// Double-Submit Cookie CSRF protection for all browser state-changing API routes
+// Double-Submit Cookie CSRF protection for all browser state-changing routes
 // (GET / HEAD / OPTIONS are ignored automatically)
-app.use('/api', doubleCsrfProtection);
+app.use(doubleCsrfProtection);
 
 // Health & API metadata routes
 app.get('/api/health', (req, res) => {
