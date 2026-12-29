@@ -5,9 +5,9 @@ import { aiRateLimiter } from '../middleware/rateLimit.middleware.js';
 
 const router = express.Router();
 
-// All AI routes require authentication and per-user rate limiting
-router.use(verifyToken);
+// Rate-limit before auth check and all Gemini API routes
 router.use(aiRateLimiter);
+router.use(verifyToken);
 
 // Get the weekly coaching summary (Soft Gated)
 router.get('/summary', getWeeklySummary);

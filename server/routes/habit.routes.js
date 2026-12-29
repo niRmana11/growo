@@ -1,5 +1,6 @@
 import express from 'express';
 import { verifyToken } from '../middleware/auth.middleware.js';
+import { apiRateLimiter } from '../middleware/rateLimit.middleware.js';
 import {
   createHabit,
   getUserHabits,
@@ -11,7 +12,8 @@ import {
 
 const router = express.Router();
 
-// All routes require authentication
+// Rate-limit before auth check and all DB operations
+router.use(apiRateLimiter);
 router.use(verifyToken);
 
 // Get all user habits
