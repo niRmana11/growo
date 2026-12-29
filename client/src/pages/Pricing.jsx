@@ -4,6 +4,7 @@ import api from '../services/api';
 import { Check, Sparkles, Loader2, ArrowLeft } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ThemeToggle } from '../components/common/ThemeToggle';
+import { toast } from '../store/toastStore';
 
 export function Pricing() {
   const { user, isAuthenticated } = useAuth();
@@ -24,7 +25,7 @@ export function Pricing() {
       }
     } catch (error) {
       console.error('Failed to start checkout:', error);
-      alert('Checkout failed. Please try again.');
+      toast.error('Unable to start checkout right now. Please try again.');
     } finally {
       setIsLoading(false);
     }
