@@ -24,7 +24,8 @@ const habitSchema = new mongoose.Schema(
     },
     category: {
       type: String,
-      enum: ['coding', 'learning', 'fitness', 'health', 'productivity', 'fun', 'other'],
+      // Primary developer categories + legacy ('fitness', 'fun') retained for existing DB records
+      enum: ['coding', 'projects', 'learning', 'productivity', 'career', 'health', 'other', 'fitness', 'fun'],
       required: [true, 'Category is required'],
     },
     icon: {

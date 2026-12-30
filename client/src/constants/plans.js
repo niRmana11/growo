@@ -9,7 +9,7 @@ export const PLANS = {
     analyticsHistoryDays: 7,
     contributionGraphDays: 30,
     insightsPreview: 1,
-    defaultCategories: ['coding', 'learning', 'health', 'reading'],
+    defaultCategories: ['coding', 'projects', 'learning', 'productivity', 'career', 'health', 'other'],
   },
   pro: {
     maxHabits: Infinity,

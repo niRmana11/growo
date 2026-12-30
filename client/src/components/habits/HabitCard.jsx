@@ -3,6 +3,7 @@ import { FaPencil } from 'react-icons/fa6';
 import { BsFillTrash3Fill } from 'react-icons/bs';
 import { MessageSquarePlus, ChevronUp } from 'lucide-react';
 import { getHabitIcon } from '../../utils/habitIcons.js';
+import { getCategoryMeta } from '../../constants/habits.js';
 
 const MOOD_OPTIONS = [
   { value: 1, emoji: '😫', label: 'Tough' },
@@ -24,24 +25,7 @@ export function HabitCard({ habit, onMarkComplete, onEdit, onDelete, isLoading }
 
   const isCompletedToday = lastCompleted === today;
 
-  const categoryColors = {
-    coding:
-      'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-900',
-    learning:
-      'bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-900',
-    fitness:
-      'bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border-red-200 dark:border-red-900',
-    health:
-      'bg-green-50 dark:bg-green-950/50 text-green-700 dark:text-green-300 border-green-200 dark:border-green-900',
-    productivity:
-      'bg-yellow-50 dark:bg-yellow-950/50 text-yellow-700 dark:text-yellow-300 border-yellow-200 dark:border-yellow-900',
-    fun: 'bg-orange-50 dark:bg-orange-950/50 text-orange-700 dark:text-orange-300 border-orange-200 dark:border-orange-900',
-    other:
-      'bg-gray-50 dark:bg-ink-800 text-gray-700 dark:text-slate-300 border-gray-200 dark:border-ink-700',
-  };
-
-  const getCategoryBadgeColor = () => categoryColors[habit.category] || categoryColors.other;
-
+  const categoryMeta = getCategoryMeta(habit.category);
   const icon = getHabitIcon(habit.icon);
 
   const handleCompleteClick = async () => {
@@ -58,17 +42,19 @@ export function HabitCard({ habit, onMarkComplete, onEdit, onDelete, isLoading }
   return (
     <div className="bg-white dark:bg-ink-900 hover:bg-growo-50/70 dark:hover:bg-brand-green/10 border border-gray-200 dark:border-ink-700 hover:border-growo-300 dark:hover:border-brand-green/50 rounded-xl p-4 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col h-full">
       {/* HEADER */}
-      <div className="flex items-start justify-between mb-3">
-        <div className="flex items-center gap-3 flex-1">
+      <div className="flex items-start justify-between mb-3 gap-2">
+        <div className="flex items-center gap-3.5 flex-1 min-w-0">
           {/* HABIT ICON */}
           <img
             src={icon?.src}
             alt={icon?.label}
-            className="w-8 h-8 object-contain flex-shrink-0 mt-1 transition-transform duration-300 hover:scale-110"
+            className="w-12 h-12 object-contain flex-shrink-0 transition-transform duration-300 hover:scale-110"
           />
 
-          <div className="flex-1">
-            <h3 className="font-semibold text-brand-ink dark:text-slate-100">{habit.name}</h3>
+          <div className="flex-1 min-w-0">
+            <h3 className="font-semibold text-brand-ink dark:text-slate-100 leading-snug">
+              {habit.name}
+            </h3>
           </div>
         </div>
 
@@ -103,9 +89,9 @@ export function HabitCard({ habit, onMarkComplete, onEdit, onDelete, isLoading }
       {/* CATEGORY */}
       <div className="my-3">
         <span
-          className={`inline-block px-2.5 py-1 rounded-full text-xs font-medium border ${getCategoryBadgeColor()}`}
+          className={`inline-block px-2.5 py-1 rounded-full text-xs font-medium border ${categoryMeta.badgeClass}`}
         >
-          {habit.category}
+          {categoryMeta.label}
         </span>
       </div>
 

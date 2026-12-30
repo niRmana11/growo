@@ -12,26 +12,21 @@ import smileIcon from '../assets/icons/smile.png';
 import clockIcon from '../assets/icons/clock.png';
 
 export const HABIT_ICONS = [
-  { name: 'book-open', src: bookIcon, label: 'Learning', type: 'image' },
   { name: 'code', src: codeIcon, label: 'Coding', type: 'image' },
-  { name: 'zap', src: joggingIcon, label: 'Fitness', type: 'image' },
+  { name: 'rocket', src: rocketIcon, label: 'Projects', type: 'image' },
+  { name: 'book-open', src: bookIcon, label: 'Learning', type: 'image' },
+  { name: 'target', src: targetIcon, label: 'Deep Work', type: 'image' },
+  { name: 'pen-tool', src: penIcon, label: 'Writing & Career', type: 'image' },
+  { name: 'clock', src: clockIcon, label: 'Time Focus', type: 'image' },
   { name: 'heart', src: heartIcon, label: 'Health', type: 'image' },
-  { name: 'target', src: targetIcon, label: 'Productivity', type: 'image' },
-  { name: 'pen-tool', src: penIcon, label: 'Writing', type: 'image' },
+  { name: 'zap', src: joggingIcon, label: 'Cardio', type: 'image' },
   { name: 'dumbbell', src: dumbbellIcon, label: 'Strength', type: 'image' },
-  { name: 'rocket', src: rocketIcon, label: 'Growth', type: 'image' },
-  { name: 'star', src: starIcon, label: 'Achievement', type: 'image' },
-  { name: 'palette', src: paletteIcon, label: 'Creativity', type: 'image' },
-  { name: 'smile', src: smileIcon, label: 'Fun', type: 'image' },
-  { name: 'clock', src: clockIcon, label: 'Time', type: 'image' },
+  { name: 'palette', src: paletteIcon, label: 'Design', type: 'image' },
+  { name: 'star', src: starIcon, label: 'Milestone', type: 'image' },
+  { name: 'smile', src: smileIcon, label: 'Recharge', type: 'image' },
 ];
 
-// Create lookup map for quick icon access by name
-export const getHabitIconComponent = (iconName) => {
-  const icon = HABIT_ICONS.find((i) => i.name === iconName);
-};
-
-// Get icon by name - returns object with name, component, and label
+// Get icon by name - returns object with name, src, label, and type
 export const getHabitIcon = (iconName) => {
-  return HABIT_ICONS.find((i) => i.name === iconName) || HABIT_ICONS[8]; // Default to star
+  return HABIT_ICONS.find((i) => i.name === iconName) || HABIT_ICONS[10]; // Default to star
 };

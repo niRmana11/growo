@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Plus, Sparkles, Terminal } from 'lucide-react';
 import { HabitCard } from './HabitCard.jsx';
-import { DEVELOPER_HABIT_TEMPLATES } from '../../constants/habits.js';
+import { DEVELOPER_HABIT_TEMPLATES, HABIT_CATEGORIES, getCategoryMeta } from '../../constants/habits.js';
 import { getHabitIcon } from '../../utils/habitIcons.js';
 
 export function HabitList({
@@ -15,16 +15,7 @@ export function HabitList({
 }) {
   const [filter, setFilter] = useState('all');
 
-  const categories = [
-    { value: 'all', label: 'All' },
-    { value: 'coding', label: 'Coding' },
-    { value: 'learning', label: 'Learning' },
-    { value: 'fitness', label: 'Fitness' },
-    { value: 'health', label: 'Health' },
-    { value: 'productivity', label: 'Productivity' },
-    { value: 'fun', label: 'Fun' },
-    { value: 'other', label: 'Other' },
-  ];
+  const categories = [{ value: 'all', label: 'All' }, ...HABIT_CATEGORIES];
 
   const filteredHabits =
     filter === 'all' ? habits : habits.filter((habit) => habit.category === filter);
@@ -91,7 +82,7 @@ export function HabitList({
                   <img
                     src={icon?.src}
                     alt={icon?.label}
-                    className="w-7 h-7 object-contain shrink-0 mt-0.5"
+                    className="w-10 h-10 object-contain shrink-0"
                   />
                   <div className="min-w-0">
                     <h4 className="font-semibold text-sm text-brand-ink dark:text-slate-100 truncate">
@@ -164,7 +155,9 @@ export function HabitList({
 
       {filteredHabits.length === 0 && (
         <div className="text-center py-8">
-          <p className="text-brand-gray dark:text-slate-400">No habits in {filter} category</p>
+          <p className="text-brand-gray dark:text-slate-400">
+            No habits in {getCategoryMeta(filter).label} category
+          </p>
         </div>
       )}
     </div>

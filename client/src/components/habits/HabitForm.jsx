@@ -1,16 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { HABIT_ICONS } from '../../utils/habitIcons.js';
-
-const CATEGORIES = [
-  { value: 'coding', label: 'Coding' },
-  { value: 'learning', label: 'Learning' },
-  { value: 'fitness', label: 'Fitness' },
-  { value: 'health', label: 'Health' },
-  { value: 'productivity', label: 'Productivity' },
-  { value: 'fun', label: 'Fun' },
-  { value: 'other', label: 'Other' },
-];
+import { HABIT_CATEGORIES } from '../../constants/habits.js';
 
 export function HabitForm({ initialData, onSubmit, onCancel, isLoading }) {
   const [formData, setFormData] = useState(
@@ -150,7 +141,7 @@ export function HabitForm({ initialData, onSubmit, onCancel, isLoading }) {
             name="name"
             value={formData.name}
             onChange={handleChange}
-            placeholder="e.g., Code 1 hour"
+            placeholder="e.g., Solve 1 LeetCode medium"
             maxLength={100}
             className={`w-full px-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green focus:border-transparent transition-all text-brand-ink dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 ${
               errors.name
@@ -184,7 +175,8 @@ export function HabitForm({ initialData, onSubmit, onCancel, isLoading }) {
               className={`text-sm truncate ${formData.category ? 'text-brand-ink dark:text-slate-100' : 'text-gray-400 dark:text-slate-500'}`}
             >
               {formData.category
-                ? CATEGORIES.find((c) => c.value === formData.category)?.label
+                ? HABIT_CATEGORIES.find((c) => c.value === formData.category)?.label ||
+                  formData.category
                 : 'Select...'}
             </span>
             <ChevronDown
@@ -196,7 +188,7 @@ export function HabitForm({ initialData, onSubmit, onCancel, isLoading }) {
           {/* Dropdown */}
           {categoryOpen && (
             <ul className="absolute z-50 mt-1 w-full bg-white dark:bg-ink-800 border border-growo-200 dark:border-ink-700 rounded-lg shadow-lg overflow-hidden">
-              {CATEGORIES.map((cat) => (
+              {HABIT_CATEGORIES.map((cat) => (
                 <li
                   key={cat.value}
                   onClick={() => {
@@ -232,7 +224,7 @@ export function HabitForm({ initialData, onSubmit, onCancel, isLoading }) {
           name="description"
           value={formData.description}
           onChange={handleChange}
-          placeholder="Add details about this habit..."
+          placeholder="e.g., 30 mins before standup, push daily commit..."
           maxLength={500}
           rows={3}
           className={`w-full px-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green focus:border-transparent transition-all resize-none text-brand-ink dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 ${
