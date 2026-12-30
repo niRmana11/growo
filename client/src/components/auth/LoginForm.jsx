@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Mail, Lock, ArrowRight, Eye, EyeOff } from 'lucide-react';
 
 export const LoginForm = ({ onSubmit, error, isLoading }) => {
@@ -39,9 +40,20 @@ export const LoginForm = ({ onSubmit, error, isLoading }) => {
 
       {/* Password input */}
       <div className="space-y-1.5">
-        <label htmlFor="password" className="block text-sm font-bold text-gray-700 dark:text-slate-200">
-          Password
-        </label>
+        <div className="flex items-center justify-between">
+          <label
+            htmlFor="password"
+            className="block text-sm font-bold text-gray-700 dark:text-slate-200"
+          >
+            Password
+          </label>
+          <Link
+            to="/forgot-password"
+            className="text-xs font-semibold text-brand-forest dark:text-brand-lime hover:underline"
+          >
+            Forgot password?
+          </Link>
+        </div>
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
             <Lock className="h-5 w-5 text-gray-400" />
