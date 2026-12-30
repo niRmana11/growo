@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "AI-powered growth tracker for developers. Grow every day. Go every day.",
   "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "workspaces": [
     "client",
     "server"
