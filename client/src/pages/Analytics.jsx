@@ -23,6 +23,7 @@ import { Loader2, Lock } from 'lucide-react';
 import { UpgradeModal } from '../components/common/UpgradeModal.jsx';
 import { ContributionGraph } from '../components/dashboard/ContributionGraph.jsx';
 import { useThemeStore } from '../store/themeStore.js';
+import { getCategoryMeta } from '../constants/habits.js';
 
 export function Analytics() {
   const { user, logout } = useAuth();
@@ -112,7 +113,7 @@ export function Analytics() {
             categoryCounts[h.category] += h.totalCompletions;
           });
           const catData = Object.keys(categoryCounts).map((key) => ({
-            name: key.charAt(0).toUpperCase() + key.slice(1), // Capitalize category
+            name: getCategoryMeta(key).label,
             value: categoryCounts[key],
           }));
           setCategoryData(catData);
