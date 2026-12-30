@@ -100,4 +100,57 @@ describe('GrowO API Smoke & Security Checks', () => {
     assert.equal(res.status, 400);
     assert.equal(body.success, false);
   });
+
+  it('POST /api/auth/forgot-password rejects requests missing a CSRF token with 403', async () => {
+    const res = await fetch(`${baseUrl}/api/auth/forgot-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'dev@example.com' }),
+    });
+    const body = await res.json();
+
+    assert.equal(res.status, 403);
+    assert.equal(body.success, false);
+    assert.equal(body.code, 'EBADCSRFTOKEN');
+  });
+
+  it('POST /api/auth/forgot-password validates email format when CSRF token is provided', async () => {
+    const csrfRes = await fetch(`${baseUrl}/api/auth/csrf-token`);
+    const { csrfToken } = await csrfRes.json();
+    const cookieHeader = (csrfRes.headers.get('set-cookie') || '').split(';')[0];
+
+    const res = await fetch(`${baseUrl}/api/auth/forgot-password`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-csrf-token': csrfToken,
+        Cookie: cookieHeader,
+      },
+      body: JSON.stringify({ email: 'not-an-email' }),
+    });
+    const body = await res.json();
+
+    assert.equal(res.status, 400);
+    assert.equal(body.success, false);
+  });
+
+  it('POST /api/auth/reset-password rejects malformed reset token when CSRF token is provided', async () => {
+    const csrfRes = await fetch(`${baseUrl}/api/auth/csrf-token`);
+    const { csrfToken } = await csrfRes.json();
+    const cookieHeader = (csrfRes.headers.get('set-cookie') || '').split(';')[0];
+
+    const res = await fetch(`${baseUrl}/api/auth/reset-password`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-csrf-token': csrfToken,
+        Cookie: cookieHeader,
+      },
+      body: JSON.stringify({ token: 'invalid-short-token', password: 'newpassword123' }),
+    });
+    const body = await res.json();
+
+    assert.equal(res.status, 400);
+    assert.equal(body.success, false);
+  });
 });

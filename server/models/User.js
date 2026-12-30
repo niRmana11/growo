@@ -47,6 +47,18 @@ const userSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+
+    // Password Reset (stores SHA-256 hash only, never raw token)
+    passwordResetToken: {
+      type: String,
+      select: false,
+      default: undefined,
+    },
+    passwordResetExpires: {
+      type: Date,
+      select: false,
+      default: undefined,
+    },
   },
   { timestamps: true }
 );

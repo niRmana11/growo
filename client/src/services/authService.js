@@ -67,4 +67,28 @@ export const authService = {
       return { success: true, message: 'Logged out' };
     }
   },
+
+  // Request password reset email
+  forgotPassword: async (email) => {
+    try {
+      const response = await api.post('/auth/forgot-password', { email });
+      return response.data;
+    } catch (error) {
+      throw new Error(
+        error.response?.data?.message || error.message || 'Unable to send reset email'
+      );
+    }
+  },
+
+  // Complete password reset with token from email link
+  resetPassword: async (token, password) => {
+    try {
+      const response = await api.post('/auth/reset-password', { token, password });
+      return response.data;
+    } catch (error) {
+      throw new Error(
+        error.response?.data?.message || error.message || 'Unable to reset password'
+      );
+    }
+  },
 };

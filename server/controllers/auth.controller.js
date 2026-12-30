@@ -1,7 +1,15 @@
+import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
+import validator from 'validator';
 import User from '../models/User.js';
+import { sendWelcomeEmail, sendPasswordResetEmail } from '../services/email.service.js';
 
 const DEFAULT_JWT_EXPIRES_IN = '7d';
+const PASSWORD_RESET_TTL_MS = 30 * 60 * 1000; // 30 minutes
+const RESET_TOKEN_HEX_REGEX = /^[a-f0-9]{64}$/i;
+
+const hashResetToken = (rawToken) =>
+  crypto.createHash('sha256').update(rawToken).digest('hex');
 
 // Convert duration strings like '7d', '24h', '30m', '60s' into milliseconds
 // so HttpOnly cookie maxAge always stays in sync with JWT_EXPIRES_IN
@@ -85,6 +93,11 @@ export const register = async (req, res) => {
 
     const token = generateToken(user._id);
     setAuthCookie(res, token);
+
+    // Fire-and-forget welcome email so email provider outages never block user registration
+    sendWelcomeEmail({ email: user.email, name: user.name }).catch((emailErr) => {
+      console.error('Welcome email failed:', emailErr?.message || 'Unknown error');
+    });
 
     return res.status(201).json({
       success: true,
@@ -207,6 +220,111 @@ export const logout = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: 'Error during logout',
+    });
+  }
+};
+
+// Request password reset link (anti-enumeration: always returns generic 200 for valid email format)
+export const forgotPassword = async (req, res) => {
+  try {
+    const rawEmail = req.body?.email;
+    if (typeof rawEmail !== 'string' || !validator.isEmail(rawEmail.trim())) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide a valid email address',
+      });
+    }
+
+    const email = rawEmail.trim().toLowerCase();
+    const user = await User.findOne({ email: { $eq: email } });
+
+    if (user) {
+      const resetToken = crypto.randomBytes(32).toString('hex');
+      user.passwordResetToken = hashResetToken(resetToken);
+      user.passwordResetExpires = new Date(Date.now() + PASSWORD_RESET_TTL_MS);
+      await user.save();
+
+      const result = await sendPasswordResetEmail({
+        email: user.email,
+        name: user.name,
+        resetToken,
+      });
+
+      // In local development without RESEND_API_KEY, print a developer hint without crashing
+      if (!result.sent && process.env.NODE_ENV === 'development') {
+        console.warn('Password reset email not sent (configure RESEND_API_KEY in server/.env).');
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      message:
+        'If an account with that email exists, we sent a password reset link. Check your inbox and spam folder.',
+    });
+  } catch (error) {
+    console.error('Forgot password error:', error?.message || 'Unknown error');
+    return res.status(500).json({
+      success: false,
+      message: 'Unable to process password reset request right now',
+    });
+  }
+};
+
+// Complete password reset using single-use hashed token
+export const resetPassword = async (req, res) => {
+  try {
+    const { token, password } = req.body || {};
+
+    if (typeof token !== 'string' || !RESET_TOKEN_HEX_REGEX.test(token.trim())) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid or expired password reset link',
+      });
+    }
+
+    if (typeof password !== 'string' || password.length < 6 || password.length > 128) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password must be between 6 and 128 characters',
+      });
+    }
+
+    const hashedToken = hashResetToken(token.trim());
+    const user = await User.findOne({
+      passwordResetToken: { $eq: hashedToken },
+      passwordResetExpires: { $gt: new Date() },
+    }).select('+passwordResetToken +passwordResetExpires');
+
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: 'This password reset link is invalid or has expired. Please request a new one.',
+      });
+    }
+
+    // Setting password triggers User model's pre-save bcrypt hashing hook
+    user.password = password;
+    user.passwordResetToken = undefined;
+    user.passwordResetExpires = undefined;
+    await user.save();
+
+    // Clear any existing auth cookie so the user signs in cleanly with their new password
+    res.clearCookie('authToken', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+      path: '/',
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Password updated successfully. You can now log in with your new password.',
+    });
+  } catch (error) {
+    console.error('Reset password error:', error?.message || 'Unknown error');
+    return res.status(500).json({
+      success: false,
+      message: 'Unable to reset password right now',
     });
   }
 };
