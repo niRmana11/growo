@@ -15,8 +15,6 @@ import {
   PieChart,
   Pie,
   Cell,
-  BarChart,
-  Bar,
   Legend,
 } from 'recharts';
 import { Loader2, Lock } from 'lucide-react';
@@ -24,6 +22,7 @@ import { UpgradeModal } from '../components/common/UpgradeModal.jsx';
 import { ContributionGraph } from '../components/dashboard/ContributionGraph.jsx';
 import { useThemeStore } from '../store/themeStore.js';
 import { getCategoryMeta } from '../constants/habits.js';
+import { getHabitIcon } from '../utils/habitIcons.js';
 
 export function Analytics() {
   const { user, logout } = useAuth();
@@ -118,12 +117,17 @@ export function Analytics() {
           }));
           setCategoryData(catData);
 
-          // Process Total Completions Data for Bar Chart
-          const completionsData = res.data.habits.map((h) => ({
-            name: h.name.length > 12 ? h.name.substring(0, 12) + '...' : h.name,
-            Completions: h.totalCompletions,
-          }));
-          setStreakData(completionsData); // We'll keep the same state name for simplicity
+          // Process Total Completions Data sorted highest-first for horizontal ranked bars
+          const completionsData = [...res.data.habits]
+            .sort((a, b) => b.totalCompletions - a.totalCompletions)
+            .map((h) => ({
+              id: h._id,
+              name: h.name,
+              icon: h.icon,
+              category: getCategoryMeta(h.category).label,
+              completions: h.totalCompletions,
+            }));
+          setStreakData(completionsData);
         }
       } catch (error) {
         console.error('Failed to fetch analytics', error);
@@ -167,11 +171,10 @@ export function Analytics() {
                         key={days}
                         type="button"
                         onClick={() => setTrendRange(days)}
-                        className={`px-2.5 py-1 rounded-md font-semibold transition-colors ${
-                          trendRange === days
-                            ? 'bg-brand-green text-white shadow-sm'
-                            : 'text-brand-gray dark:text-slate-400 hover:text-brand-ink dark:hover:text-slate-100'
-                        }`}
+                        className={`px-2.5 py-1 rounded-md font-semibold transition-colors ${trendRange === days
+                          ? 'bg-brand-green text-white shadow-sm'
+                          : 'text-brand-gray dark:text-slate-400 hover:text-brand-ink dark:hover:text-slate-100'
+                          }`}
                       >
                         {days}d
                       </button>
@@ -306,51 +309,70 @@ export function Analytics() {
                 </div>
               </div>
 
-              {/* Bar Chart: Total Completions */}
-              <div className="bg-white dark:bg-ink-900 hover:bg-growo-50/60 dark:hover:bg-brand-green/10 rounded-2xl p-6 border border-gray-200 dark:border-ink-700 hover:border-growo-300 dark:hover:border-brand-green/50 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
-                <h2 className="text-xl font-bold text-brand-ink dark:text-slate-100 mb-6">
-                  Total Completions per Habit
-                </h2>
-                <div className="h-72 w-full">
+              {/* Horizontal Ranked Bar Chart: Total Completions per Habit */}
+              <div className="bg-white dark:bg-ink-900 hover:bg-growo-50/60 dark:hover:bg-brand-green/10 rounded-2xl p-6 border border-gray-200 dark:border-ink-700 hover:border-growo-300 dark:hover:border-brand-green/50 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col">
+                <div className="flex items-center justify-between gap-2 mb-6">
+                  <h2 className="text-xl font-bold text-brand-ink dark:text-slate-100">
+                    Total Completions per Habit
+                  </h2>
+                  {streakData.length > 0 && (
+                    <span className="font-mono text-xs text-brand-gray dark:text-slate-400">
+                      Ranked
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex-1 max-h-80 overflow-y-auto pr-1">
                   {streakData.length === 0 ? (
-                    <div className="h-full flex items-center justify-center text-sm text-brand-gray dark:text-slate-400 font-mono">
+                    <div className="h-64 flex items-center justify-center text-sm text-brand-gray dark:text-slate-400 font-mono">
                       Add habits to compare lifetime completions.
                     </div>
                   ) : (
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart
-                        data={streakData}
-                        margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-                      >
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
-                        <XAxis
-                          dataKey="name"
-                          axisLine={false}
-                          tickLine={false}
-                          tick={{ fill: tickColor, fontSize: 11 }}
-                          dy={10}
-                        />
-                        <YAxis
-                          axisLine={false}
-                          tickLine={false}
-                          tick={{ fill: tickColor, fontSize: 12 }}
-                          dx={-10}
-                          allowDecimals={false}
-                        />
-                        <Tooltip
-                          cursor={{ fill: isDark ? '#0F2438' : '#f3f4f6' }}
-                          contentStyle={tooltipStyle}
-                          labelStyle={tooltipLabelStyle}
-                          itemStyle={tooltipItemStyle}
-                        />
-                        <Bar
-                          dataKey="Completions"
-                          fill={isDark ? '#98CE3F' : '#34AE52'}
-                          radius={[4, 4, 0, 0]}
-                          maxBarSize={60}
-                        />
-                      </BarChart>
-                    </ResponsiveContainer>
+                    <div className="space-y-4">
+                      {(() => {
+                        const maxCompletions = Math.max(
+                          ...streakData.map((item) => item.completions),
+                          1
+                        );
+                        return streakData.map((item) => {
+                          const widthPct =
+                            item.completions === 0
+                              ? 0
+                              : Math.max(6, Math.round((item.completions / maxCompletions) * 100));
+                          const habitIcon = getHabitIcon(item.icon);
+
+                          return (
+                            <div key={item.id || item.name} className="group">
+                              {/* Full untruncated habit name + count */}
+                              <div className="flex items-center justify-between gap-3 mb-1.5">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <img
+                                    src={habitIcon?.src}
+                                    alt={habitIcon?.label}
+                                    className="w-5 h-5 object-contain shrink-0"
+                                  />
+                                  <span className="text-sm font-medium text-brand-ink dark:text-slate-100 break-words leading-snug">
+                                    {item.name}
+                                  </span>
+                                </div>
+                                <span className="font-mono text-xs font-bold text-brand-forest dark:text-brand-lime tabular-nums shrink-0">
+                                  {item.completions}
+                                </span>
+                              </div>
+
+                              {/* Bar track (no background change on hover; bar itself pops smoothly) */}
+                              <div className="w-full h-6 rounded-full bg-gray-100 dark:bg-ink-800 overflow-visible flex items-center">
+                                <div
+                                  className="h-6 rounded-full bg-gradient-to-r from-brand-green to-brand-lime transition-all duration-200 ease-out origin-left group-hover:scale-y-125 group-hover:shadow-[0_0_12px_rgba(52,174,82,0.45)]"
+                                  style={{ width: `${widthPct}%` }}
+                                  title={`${item.name}: ${item.completions} total completions`}
+                                />
+                              </div>
+                            </div>
+                          );
+                        });
+                      })()}
+                    </div>
                   )}
                 </div>
               </div>
