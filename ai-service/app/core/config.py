@@ -22,6 +22,12 @@ class Settings(BaseSettings):
     # Required shared secret for Node.js -> Python internal calls
     ai_service_secret: str
 
+    # LLM Providers (optional individually, router checks what is configured)
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-3.5-flash-lite"
+    groq_api_key: str | None = None
+    groq_model: str = "llama-3.3-70b-versatile"
+
 
 @lru_cache
 def get_settings() -> Settings:
