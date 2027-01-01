@@ -19,7 +19,9 @@ async def lifespan(app: FastAPI):
         level=getattr(logging, settings.log_level.upper(), logging.INFO),
         format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
     )
-    logger.info("Starting %s v%s (%s)", settings.app_name, settings.app_version, settings.environment)
+    logger.info(
+        "Starting %s v%s (%s)", settings.app_name, settings.app_version, settings.environment
+    )
     yield
     logger.info("Shutting down %s", settings.app_name)
 
