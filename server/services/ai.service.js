@@ -8,6 +8,62 @@ const getClient = () => {
 // Configurable via GEMINI_MODEL in .env so models can be swapped without code changes
 const getModel = () => process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
+// ─── Python AI Microservice Bridge (Strangler Fig Pattern) ───────────────────
+const getPythonServiceConfig = () => {
+  const baseUrl = process.env.AI_SERVICE_URL?.trim().replace(/\/+$/, '');
+  const secret = process.env.AI_SERVICE_SECRET?.trim();
+  if (!baseUrl || !secret) return null;
+  return { baseUrl, secret };
+};
+
+const serializeHabitsForAI = (habits) =>
+  habits.map((h) => ({
+    id: h._id.toString(),
+    name: h.name,
+    category: h.category || 'other',
+    current_streak: h.currentStreak || 0,
+    best_streak: h.bestStreak || 0,
+    created_at: h.createdAt ? new Date(h.createdAt).toISOString() : null,
+  }));
+
+const serializeLogsForAI = (logs) =>
+  logs.map((l) => ({
+    habit_id: l.habitId.toString(),
+    completed_at: new Date(l.completedAt).toISOString(),
+    notes: l.notes || null,
+    mood: l.mood ?? null,
+  }));
+
+const callPythonAIService = async (endpoint, payload) => {
+  const cfg = getPythonServiceConfig();
+  if (!cfg) return null;
+
+  const response = await fetch(`${cfg.baseUrl}${endpoint}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Internal-Secret': cfg.secret,
+    },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(25000),
+  });
+
+  if (!response.ok) {
+    const errBody = await response.json().catch(() => ({}));
+    const err = new Error(errBody.detail || `Python AI service error (${response.status})`);
+    err.status = response.status;
+    throw err;
+  }
+
+  const data = await response.json();
+  if (data.telemetry) {
+    console.info(
+      `[AI Service] ${endpoint} -> provider=${data.telemetry.provider} model=${data.telemetry.model} latency=${data.telemetry.latency_ms}ms fallback=${data.telemetry.used_fallback}`
+    );
+  }
+  return data;
+};
+
 // Simple async queue + exponential backoff retry for transient Gemini 503/429 spikes
 let aiQueue = Promise.resolve();
 
@@ -63,6 +119,12 @@ const countUniqueCompletionDays = (habitLogs) => {
 
 // ─── 1. Weekly Summary ───────────────────────────────────────────────────────────
 export const generateWeeklySummary = async (user, habits, logs) => {
+  const pyResult = await callPythonAIService('/v1/ai/weekly-summary', {
+    user_name: user.name,
+    habits: serializeHabitsForAI(habits),
+    logs: serializeLogsForAI(logs),
+  });
+  if (pyResult) return pyResult.summary;
   const habitSummary = habits
     .map((h) => {
       const weekLogs = logs.filter((l) => l.habitId.toString() === h._id.toString());
@@ -104,6 +166,13 @@ Keep it under 150 words. Sound human, not robotic. Do not use markdown formattin
 
 // ─── 2. Coach Chat ───────────────────────────────────────────────────────────────
 export const generateCoachReply = async (user, habits, recentLogs, userMessage) => {
+  const pyResult = await callPythonAIService('/v1/ai/coach/chat', {
+    user_name: user.name,
+    message: userMessage,
+    habits: serializeHabitsForAI(habits),
+    logs: serializeLogsForAI(recentLogs),
+  });
+  if (pyResult) return pyResult.reply;
   const context = habits
     .map((h) => {
       const last7 = recentLogs.filter((l) => l.habitId.toString() === h._id.toString());
@@ -143,6 +212,12 @@ Respond as a coach who knows their numbers. Be direct, specific, and keep your a
 
 // ─── 3. Pattern Insights ─────────────────────────────────────────────────────────
 export const generateInsights = async (user, habits, logs) => {
+  const pyResult = await callPythonAIService('/v1/ai/insights', {
+    user_name: user.name,
+    habits: serializeHabitsForAI(habits),
+    logs: serializeLogsForAI(logs),
+  });
+  if (pyResult) return pyResult.insights;
   const summary = habits
     .map((h) => {
       const habitLogs = logs.filter((l) => l.habitId.toString() === h._id.toString());

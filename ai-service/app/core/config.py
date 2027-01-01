@@ -22,11 +22,31 @@ class Settings(BaseSettings):
     # Required shared secret for Node.js -> Python internal calls
     ai_service_secret: str
 
-    # LLM Providers (optional individually, router checks what is configured)
+    # LLM Provider Fallback Chains (comma-separated, tried strictly in order)
     gemini_api_key: str | None = None
-    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_models: str = "gemini-3.5-flash-lite,gemini-3.5-flash"
     groq_api_key: str | None = None
-    groq_model: str = "llama-3.3-70b-versatile"
+    groq_models: str = "openai/gpt-oss-20b,openai/gpt-oss-120b,qwen/qwen3.8-27b"
+
+    @staticmethod
+    def _parse_model_list(raw: str) -> list[str]:
+        """Split a comma-separated model list, stripping whitespace and duplicates."""
+        seen: set[str] = set()
+        models: list[str] = []
+        for item in raw.split(","):
+            name = item.strip()
+            if name and name not in seen:
+                seen.add(name)
+                models.append(name)
+        return models
+
+    @property
+    def gemini_model_chain(self) -> list[str]:
+        return self._parse_model_list(self.gemini_models)
+
+    @property
+    def groq_model_chain(self) -> list[str]:
+        return self._parse_model_list(self.groq_models)
 
 
 @lru_cache

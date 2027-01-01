@@ -31,6 +31,7 @@ class LLMTelemetry(BaseModel):
     model: str
     latency_ms: int = Field(ge=0)
     used_fallback: bool = False
+    attempts: int = Field(default=1, ge=1)
 
 
 class LLMResult(BaseModel):
