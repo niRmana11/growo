@@ -7,6 +7,7 @@ from fastapi import Depends, FastAPI
 
 from app.core.config import Settings, get_settings
 from app.core.security import verify_internal_secret
+from app.routers.ai import router as ai_router
 from app.schemas.health import HealthResponse, InternalPingResponse
 
 logger = logging.getLogger("growo.ai")
@@ -61,6 +62,8 @@ def create_app() -> FastAPI:
             success=True,
             message="Authenticated internal connection to GrowO AI Service",
         )
+
+    app.include_router(ai_router)
 
     return app
 
