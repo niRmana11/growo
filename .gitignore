@@ -70,3 +70,10 @@ pids/
 .env.development.local
 .env.test.local
 .env.production.local
+
+# Python (ai-service)
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
