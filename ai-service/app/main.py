@@ -8,6 +8,7 @@ from fastapi import Depends, FastAPI
 from app.core.config import Settings, get_settings
 from app.core.security import verify_internal_secret
 from app.routers.ai import router as ai_router
+from app.routers.analytics import router as analytics_router
 from app.schemas.health import HealthResponse, InternalPingResponse
 
 logger = logging.getLogger("growo.ai")
@@ -64,6 +65,7 @@ def create_app() -> FastAPI:
         )
 
     app.include_router(ai_router)
+    app.include_router(analytics_router)
 
     return app
 

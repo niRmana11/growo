@@ -2,6 +2,7 @@ import math
 from datetime import UTC, datetime
 
 from app.schemas.ai import HabitInput, HabitLogInput
+from app.services.analytics_engine import analyze_habits
 
 
 def _count_unique_days(logs: list[HabitLogInput], habit_id: str) -> int:
@@ -24,6 +25,51 @@ def _days_since_created(created_at: datetime | None) -> int:
     return max(1, math.ceil(elapsed_seconds / 86_400))
 
 
+def format_analytics_context(
+    habits: list[HabitInput],
+    logs: list[HabitLogInput],
+) -> str:
+    """Run deterministic + ML habit analytics and format concise verified facts for prompts."""
+    if not habits:
+        return "No computed analytics available yet."
+
+    report = analyze_habits(habits=habits, logs=logs, window_days=30)
+    facts: list[str] = []
+
+    if report.strongest_weekday and report.weakest_weekday:
+        by_day = {s.weekday: s.completion_rate for s in report.weekday_stats}
+        strong_pct = round(by_day.get(report.strongest_weekday, 0.0) * 100)
+        weak_pct = round(by_day.get(report.weakest_weekday, 0.0) * 100)
+        facts.append(
+            f"- Strongest weekday: {report.strongest_weekday} ({strong_pct}%) | "
+            f"Weakest weekday: {report.weakest_weekday} ({weak_pct}%)"
+        )
+
+    if report.keystone_pairs:
+        top = report.keystone_pairs[0]
+        facts.append(
+            f"- Keystone habit: '{top.trigger_habit_name}' boosts '{top.target_habit_name}' "
+            f"by +{round(top.lift * 100)}% ({round(top.rate_when_done * 100)}% when done vs "
+            f"{round(top.rate_when_missed * 100)}% when missed)"
+        )
+
+    if report.risk_scores:
+        top_risk = report.risk_scores[0]
+        facts.append(
+            f"- Highest streak-break risk today ({top_risk.today_weekday}): "
+            f"'{top_risk.habit_name}' at {round(top_risk.break_probability * 100)}% "
+            f"({top_risk.risk_level} risk via {top_risk.method})"
+        )
+
+    if report.mood_summary.average_mood is not None:
+        facts.append(
+            f"- Check-in mood average: {report.mood_summary.average_mood}/5 "
+            f"(highest mood on {report.mood_summary.best_mood_weekday})"
+        )
+
+    return "\n".join(facts) if facts else "Insufficient history for deeper pattern analytics."
+
+
 def build_weekly_summary_prompts(
     user_name: str,
     habits: list[HabitInput],
@@ -39,6 +85,7 @@ def build_weekly_summary_prompts(
         )
 
     habit_block = "\n".join(lines) if lines else "No habits tracked yet this week."
+    analytics_block = format_analytics_context(habits, logs)
 
     system_prompt = (
         "You are a supportive AI growth coach for developers. "
@@ -51,6 +98,8 @@ def build_weekly_summary_prompts(
         f"Developer: {user_name}\n"
         "This week's habit data:\n"
         f"<habit_data>\n{habit_block}\n</habit_data>\n\n"
+        "Verified statistical & ML patterns (cite these exact numbers when relevant; never invent stats):\n"
+        f"<computed_analytics>\n{analytics_block}\n</computed_analytics>\n\n"
         "Write a weekly coaching summary that:\n"
         "1. Acknowledges what they actually did using specific numbers\n"
         "2. Identifies ONE clear pattern from their data (good or bad)\n"
@@ -77,6 +126,7 @@ def build_coach_chat_prompts(
         )
 
     habit_block = "\n".join(lines) if lines else "No recent habit data available."
+    analytics_block = format_analytics_context(habits, logs)
 
     system_prompt = (
         "You are GrowO's AI coach for developers building daily growth habits. "
@@ -90,6 +140,8 @@ def build_coach_chat_prompts(
         f"Developer: {user_name}\n"
         "Current habit performance:\n"
         f"<habit_data>\n{habit_block}\n</habit_data>\n\n"
+        "Verified statistical & ML patterns (cite these exact numbers when relevant; never invent stats):\n"
+        f"<computed_analytics>\n{analytics_block}\n</computed_analytics>\n\n"
         f"<user_message>\n{message}\n</user_message>"
     )
     return system_prompt, user_prompt
@@ -113,6 +165,7 @@ def build_insights_prompts(
         )
 
     habit_block = "\n".join(lines) if lines else "No habit data tracked yet."
+    analytics_block = format_analytics_context(habits, logs)
 
     system_prompt = (
         "You analyze developer habit data to uncover meaningful patterns. "
@@ -125,6 +178,8 @@ def build_insights_prompts(
         f"Developer: {user_name}\n"
         "Habit data:\n"
         f"<habit_data>\n{habit_block}\n</habit_data>\n\n"
+        "Verified statistical & ML patterns (cite these exact numbers when relevant; never invent stats):\n"
+        f"<computed_analytics>\n{analytics_block}\n</computed_analytics>\n\n"
         "Generate exactly 3 specific, actionable insights as a JSON object."
     )
     return system_prompt, user_prompt

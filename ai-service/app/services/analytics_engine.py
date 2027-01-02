@@ -239,7 +239,7 @@ def compute_risk_scores(
     today = reference_date or datetime.now(UTC).date()
     today_weekday_idx = today.weekday()
     today_weekday_name = WEEKDAY_ORDER[today_weekday_idx]
-    all_weekdays = completion_matrix.index.dayofweek.to_numpy()
+    all_weekdays = completion_matrix.index.day_of_week.to_numpy()
 
     scores: list[HabitRiskScore] = []
 
